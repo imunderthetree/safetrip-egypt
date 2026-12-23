@@ -2607,18 +2607,34 @@
        */
       function callVisionCompanion(hintText) {
         const lower = (hintText || "").toLowerCase();
-        let chosen = LANDMARK_STORIES.generic;
+        let chosenKey = "generic";
         for (const key of Object.keys(LANDMARK_STORIES)) {
           if (key === "generic") continue;
           if (LANDMARK_STORIES[key].keywords.some((kw) => lower.includes(kw))) {
-            chosen = LANDMARK_STORIES[key];
+            chosenKey = key;
             break;
           }
         }
+        const chosen = LANDMARK_STORIES[chosenKey];
         return {
+          key: chosenKey,
           title: currentLang === "ar" ? chosen.arTitle : chosen.enTitle,
           story: currentLang === "ar" ? chosen.arStory : chosen.enStory
         };
+      }
+
+      const ICON_SPEAKER = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
+      const ICON_STOP = `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>`;
+
+      function setListenButtonState(btn, isPlaying) {
+        btn.classList.toggle("playing", isPlaying);
+        if (isPlaying) {
+          const lbl = currentLang === "ar" ? "إيقاف" : "Stop";
+          btn.innerHTML = `${ICON_STOP}<span>${lbl}</span>`;
+        } else {
+          const lbl = currentLang === "ar" ? "استمع للقصة" : "Listen";
+          btn.innerHTML = `${ICON_SPEAKER}<span>${lbl}</span>`;
+        }
       }
 
       let activeListenBtn = null;
@@ -2627,13 +2643,12 @@
           window.speechSynthesis.cancel();
         }
         if (activeListenBtn) {
-          activeListenBtn.classList.remove("playing");
-          activeListenBtn.textContent = currentLang === "ar" ? "🔊 استمع للقصة" : "🔊 Listen";
+          setListenButtonState(activeListenBtn, false);
           activeListenBtn = null;
         }
       }
 
-      function toggleSpeakStory(text, btn) {
+      function toggleSpeakStory(storyKey, btn) {
         if (!("speechSynthesis" in window)) {
           btn.textContent = currentLang === "ar" ? "الصوت غير مدعوم" : "Audio unavailable";
           return;
@@ -2643,12 +2658,17 @@
           return;
         }
         stopSpeech();
+        const storyObj = LANDMARK_STORIES[storyKey] || LANDMARK_STORIES.generic;
+        const text = currentLang === "ar" ? storyObj.arStory : storyObj.enStory;
         const utter = new SpeechSynthesisUtterance(text);
+        const targetLang = currentLang === "ar" ? "ar" : "en";
         utter.lang = currentLang === "ar" ? "ar-EG" : "en-US";
+        const voices = window.speechSynthesis.getVoices();
+        const match = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(targetLang));
+        if (match) utter.voice = match;
         utter.rate = 0.98;
         activeListenBtn = btn;
-        btn.classList.add("playing");
-        btn.textContent = currentLang === "ar" ? "⏹ إيقاف" : "⏹ Stop";
+        setListenButtonState(btn, true);
         utter.onend = () => stopSpeech();
         utter.onerror = () => stopSpeech();
         window.speechSynthesis.speak(utter);
@@ -2680,6 +2700,7 @@
           const res = callVisionCompanion(hintText);
           const botDiv = document.createElement("div");
           botDiv.className = "msg msg-bot";
+          botDiv.setAttribute("data-story-key", res.key);
 
           const badge = document.createElement("div");
           badge.className = "companion-badge";
@@ -2687,14 +2708,15 @@
           botDiv.appendChild(badge);
 
           const p = document.createElement("div");
+          p.className = "story-body";
           p.textContent = res.story;
           botDiv.appendChild(p);
 
           const listenBtn = document.createElement("button");
           listenBtn.type = "button";
           listenBtn.className = "btn-listen";
-          listenBtn.textContent = currentLang === "ar" ? "🔊 استمع للقصة" : "🔊 Listen";
-          listenBtn.addEventListener("click", () => toggleSpeakStory(res.story, listenBtn));
+          setListenButtonState(listenBtn, false);
+          listenBtn.addEventListener("click", () => toggleSpeakStory(res.key, listenBtn));
           botDiv.appendChild(listenBtn);
 
           chatMessages.appendChild(botDiv);
@@ -3056,12 +3078,25 @@
         document.getElementById("rep-confirm-sub").textContent = t.repDoneSub;
         document.getElementById("rep-done-btn").textContent = t.done;
 
+        stopSpeech();
         populateCategories();
         populateSellerFilters();
         renderSellers();
         renderCommonScams();
         renderChips();
         updateSessionCounter();
+
+        // Update any existing companion story bubbles to the new language
+        chatMessages.querySelectorAll("[data-story-key]").forEach((bubble) => {
+          const key = bubble.getAttribute("data-story-key");
+          const s = LANDMARK_STORIES[key] || LANDMARK_STORIES.generic;
+          const badge = bubble.querySelector(".companion-badge");
+          const body = bubble.querySelector(".story-body");
+          const btn = bubble.querySelector(".btn-listen");
+          if (badge) badge.textContent = currentLang === "ar" ? s.arTitle : s.enTitle;
+          if (body) body.textContent = currentLang === "ar" ? s.arStory : s.enStory;
+          if (btn) setListenButtonState(btn, false);
+        });
 
         // Reset welcome message if only initial message exists
         if (chatMessages.children.length <= 1) {
