@@ -1,0 +1,6 @@
+post_text,expected_is_spam,expected_category,expected_price_egp
+"ركبت تاكسي أبيض من أهرامات الجيزة لخان الخليلي بـ 200 جنيه",false,Taxi,200
+"Paid 80 EGP for a large koshari bowl at Abou Tarek in Downtown",false,Restaurants,80
+"طلبوا مني 900 جنيه في ورق بردي مقاس A4 في خان الخليلي، نصب واضح",false,Bazaar items,900
+"Follow my travel page for daily Egypt reels!!",true,,
+"Camel ride at Giza plateau for 1 hour cost me 550 EGP",false,Tours,550

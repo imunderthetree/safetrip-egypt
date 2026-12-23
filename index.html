@@ -1,0 +1,3210 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SafeTrip Egypt — Know the fair price before you pay</title>
+  <style>
+    :root {
+      --bg-outer: #EAE6DF;
+      --bg-app: #FBF9F5;
+      --bg-surface: #FFFFFF;
+      --bg-well: #F3EFE8;
+      --border-hairline: #E2DDD3;
+      --border-strong: #CFC7B8;
+
+      --nile-ink: #0A2540;
+      --nile-blue: #0057B8;
+      --nile-blue-hover: #004494;
+      --nile-tint: #EDF4FC;
+      --sand-gold: #C68B2C;
+
+      --text-primary: #0A2540;
+      --text-secondary: #4A5B6C;
+      --text-muted: #768594;
+
+      --fair-fg: #0D7A4E;
+      --fair-bg: #E7F6EF;
+      --fair-track: #12945E;
+
+      --high-fg: #A85000;
+      --high-bg: #FFF3E2;
+      --high-track: #E58500;
+
+      --scam-fg: #C42020;
+      --scam-bg: #FDECEC;
+      --scam-track: #D92D20;
+
+      --sos-red: #D92D20;
+      --sos-red-hover: #B42318;
+
+      --radius-card: 16px;
+      --radius-control: 10px;
+      --radius-pill: 999px;
+      --shadow-card: 0 1px 2px rgba(10, 37, 64, 0.04), 0 6px 18px rgba(10, 37, 64, 0.05);
+      --shadow-float: 0 6px 18px rgba(217, 45, 32, 0.30);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-outer);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Low-internet mode: disable all animations & transitions */
+    body.low-net *,
+    body.low-net *::before,
+    body.low-net *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Mobile Frame (max-width 420px, centered on desktop) */
+    .app-shell {
+      width: 100%;
+      max-width: 420px;
+      min-height: 100vh;
+      background: var(--bg-app);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 460px) {
+      body {
+        padding: 20px 0;
+      }
+      .app-shell {
+        min-height: calc(100vh - 40px);
+        max-height: 860px;
+        border-radius: 28px;
+        border: 1px solid rgba(10, 37, 64, 0.09);
+        box-shadow: 0 24px 60px rgba(10, 37, 64, 0.14);
+        overflow: hidden;
+      }
+    }
+
+    /* Header */
+    .app-header {
+      background: var(--bg-app);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 14px 16px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--nile-ink);
+      line-height: 1.15;
+    }
+
+    .brand-tagline {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      font-weight: 450;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .hdr-btn {
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--nile-ink);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+    }
+
+    .hdr-btn:hover {
+      border-color: var(--nile-blue);
+      color: var(--nile-blue);
+    }
+
+    .hdr-btn.active-toggle {
+      background: var(--nile-ink);
+      color: #FFFFFF;
+      border-color: var(--nile-ink);
+    }
+
+    .hdr-btn.demo-running {
+      background: var(--nile-blue);
+      color: #FFFFFF;
+      border-color: var(--nile-blue);
+    }
+
+    .hdr-icon-btn {
+      width: 28px;
+      padding: 0;
+    }
+
+    .header-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .meta-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--nile-blue);
+      background: var(--nile-tint);
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      letter-spacing: 0.01em;
+    }
+
+    .demo-data-badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-well);
+      border: 1px solid var(--border-hairline);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+    }
+
+    /* Offline & Demo Banners */
+    .status-banner {
+      display: none;
+      padding: 8px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .status-banner.visible {
+      display: flex;
+    }
+
+    .offline-banner {
+      background: #FFF3E2;
+      color: #8A4200;
+      border-bottom: 1px solid #F3D9B1;
+    }
+
+    .demo-banner {
+      background: var(--nile-ink);
+      color: #FFFFFF;
+    }
+
+    .demo-stop-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Main Scrollable Area — generous bottom padding so SOS + nav never cover content */
+    .app-main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 16px 164px;
+      scroll-behavior: smooth;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+      animation: screenIn 0.2s ease-out;
+    }
+
+    @keyframes screenIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes resultReveal {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Surface Cards */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-card);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 14px;
+    }
+
+    .section-heading {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--nile-ink);
+      margin-bottom: 12px;
+    }
+
+    .section-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .section-row .section-heading {
+      margin-bottom: 0;
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 13px;
+    }
+
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    select,
+    input[type="number"],
+    input[type="text"],
+    textarea {
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      font-size: 14.5px;
+      font-family: inherit;
+      color: var(--text-primary);
+      background: var(--bg-well);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-control);
+      outline: none;
+      transition: border-color 0.16s, background-color 0.16s, box-shadow 0.16s;
+    }
+
+    textarea {
+      height: 68px;
+      padding: 10px 12px;
+      resize: vertical;
+    }
+
+    select {
+      cursor: pointer;
+    }
+
+    select:focus,
+    input:focus,
+    textarea:focus {
+      background: var(--bg-surface);
+      border-color: var(--nile-blue);
+      box-shadow: 0 0 0 3px rgba(0, 87, 184, 0.12);
+    }
+
+    .price-input-wrap {
+      position: relative;
+    }
+
+    .price-input-wrap input {
+      padding-inline-end: 54px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .price-unit {
+      position: absolute;
+      inset-inline-end: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 46px;
+      border: none;
+      border-radius: var(--radius-control);
+      background: var(--nile-blue);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s, transform 0.1s;
+    }
+
+    .btn-primary:hover {
+      background: var(--nile-blue-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.985);
+    }
+
+    .btn-secondary {
+      height: 34px;
+      padding: 0 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--bg-surface);
+      color: var(--nile-ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--nile-blue);
+      background: var(--nile-tint);
+      color: var(--nile-blue);
+    }
+
+    .error-msg {
+      display: none;
+      color: var(--scam-fg);
+      background: var(--scam-bg);
+      border: 1px solid rgba(196, 32, 32, 0.18);
+      border-radius: var(--radius-control);
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .error-msg.visible {
+      display: block;
+      animation: screenIn 0.18s ease-out;
+    }
+
+    /* Result Card */
+    .result-card {
+      display: none;
+    }
+
+    .result-card.visible {
+      display: block;
+      animation: resultReveal 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .result-item-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--nile-ink);
+      line-height: 1.35;
+    }
+
+    .result-quoted-big {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--nile-ink);
+      margin-top: 4px;
+    }
+
+    .result-quoted-big span {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-inline-start: 4px;
+    }
+
+    .verdict-badge {
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .verdict-fair { background: var(--fair-bg); color: var(--fair-fg); }
+    .verdict-high { background: var(--high-bg); color: var(--high-fg); }
+    .verdict-scam { background: var(--scam-bg); color: var(--scam-fg); }
+
+    /* Precision Price Range Meter */
+    .range-section {
+      padding: 18px 0 12px;
+    }
+
+    .range-track-wrap {
+      position: relative;
+      padding-top: 28px;
+      direction: ltr;
+    }
+
+    .range-marker {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: left 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 3;
+    }
+
+    .marker-tag {
+      background: var(--nile-ink);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .marker-stem {
+      width: 2px;
+      height: 15px;
+      background: var(--nile-ink);
+      margin-top: 2px;
+    }
+
+    .range-bar {
+      height: 10px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(
+        90deg,
+        var(--fair-track) 0%,
+        var(--fair-track) 56%,
+        var(--high-track) 68%,
+        var(--scam-track) 84%,
+        var(--scam-track) 100%
+      );
+    }
+
+    .range-scale {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      margin-top: 9px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .range-scale div:nth-child(2) { text-align: center; }
+    .range-scale div:last-child { text-align: end; }
+
+    .range-scale strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+
+    .tip-callout {
+      background: var(--nile-tint);
+      border-radius: var(--radius-control);
+      padding: 11px 13px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--nile-ink);
+      font-weight: 500;
+    }
+
+    /* "What to say" Arabic phrase card */
+    .phrase-card {
+      margin-top: 10px;
+      background: var(--bg-well);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-control);
+      padding: 11px 13px;
+    }
+
+    .phrase-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .phrase-ar {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--nile-ink);
+      direction: rtl;
+      text-align: start;
+      margin-bottom: 3px;
+    }
+
+    .phrase-translit {
+      font-size: 12.5px;
+      font-style: italic;
+      color: var(--nile-blue);
+      font-weight: 600;
+    }
+
+    .phrase-meaning {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .posts-meta {
+      margin-top: 11px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* "Why this price?" expandable panel */
+    .why-panel {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 12.5px;
+    }
+
+    .why-panel.open {
+      display: block;
+      animation: screenIn 0.18s ease-out;
+    }
+
+    .why-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .confidence-pill {
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .conf-high { background: var(--fair-bg); color: var(--fair-fg); }
+    .conf-med { background: var(--high-bg); color: var(--high-fg); }
+    .conf-low { background: var(--bg-well); color: var(--text-secondary); }
+
+    .why-dates {
+      color: var(--text-muted);
+      font-size: 11.5px;
+    }
+
+    .why-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .why-list li {
+      background: var(--bg-well);
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    /* Common Scams Swipeable Section */
+    .scams-section {
+      margin-top: 16px;
+    }
+
+    .scams-track {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+
+    .scams-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .scam-tip-card {
+      flex: 0 0 82%;
+      scroll-snap-align: start;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-card);
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .scam-cat-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--scam-fg);
+      background: var(--scam-bg);
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 7px;
+    }
+
+    .scam-tip-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--nile-ink);
+      margin-bottom: 5px;
+      line-height: 1.3;
+    }
+
+    .scam-tip-avoid {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .home-footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 12px 0 4px;
+    }
+
+    /* Sellers & Places Screen */
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .places-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .session-counter {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-well);
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    .seller-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-card);
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .seller-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .seller-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--nile-ink);
+      line-height: 1.3;
+    }
+
+    .seller-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+
+    .seller-cat-tag {
+      background: var(--bg-well);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .trust-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      flex-shrink: 0;
+    }
+
+    .trust-Trusted { background: var(--fair-bg); color: var(--fair-fg); }
+    .trust-Mixed { background: var(--high-bg); color: var(--high-fg); }
+    .trust-Avoid { background: var(--scam-bg); color: var(--scam-fg); }
+
+    .seller-rating {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--nile-ink);
+    }
+
+    .stars {
+      color: var(--sand-gold);
+      font-size: 14px;
+      letter-spacing: 1px;
+    }
+
+    .seller-note {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* AI Agent Chat Screen */
+    .chat-layout {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 260px);
+      min-height: 360px;
+    }
+
+    @media (min-width: 460px) {
+      .chat-layout {
+        height: 490px;
+      }
+    }
+
+    .chips-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 6px;
+      scrollbar-width: none;
+    }
+
+    .chips-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--nile-ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--nile-blue);
+      background: var(--nile-tint);
+      color: var(--nile-blue);
+    }
+
+    .chat-feed {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 6px 2px 56px;
+    }
+
+    .msg {
+      max-width: 86%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      line-height: 1.48;
+      animation: screenIn 0.18s ease-out;
+      word-wrap: break-word;
+    }
+
+    .msg-bot {
+      align-self: flex-start;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-primary);
+      border-end-start-radius: 4px;
+    }
+
+    .msg-user {
+      align-self: flex-end;
+      background: var(--nile-ink);
+      color: #FFFFFF;
+      border-end-end-radius: 4px;
+    }
+
+    .msg-verdict-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 6px;
+    }
+
+    .chat-compose {
+      display: flex;
+      gap: 8px;
+      padding-top: 10px;
+      padding-inline-end: 64px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .chat-compose input {
+      flex: 1;
+      height: 44px;
+      font-size: 14px;
+    }
+
+    .btn-send {
+      height: 44px;
+      padding: 0 16px;
+      border: none;
+      border-radius: var(--radius-control);
+      background: var(--nile-blue);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-send:hover {
+      background: var(--nile-blue-hover);
+    }
+
+    .btn-photo {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-control);
+      background: var(--bg-surface);
+      color: var(--nile-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+    }
+
+    .btn-photo:hover {
+      border-color: var(--nile-blue);
+      color: var(--nile-blue);
+      background: var(--nile-tint);
+    }
+
+    .chat-thumb {
+      display: block;
+      width: 100%;
+      max-width: 210px;
+      max-height: 140px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 6px;
+    }
+
+    .companion-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--nile-tint);
+      color: var(--nile-blue);
+      margin-bottom: 6px;
+    }
+
+    .btn-listen {
+      margin-top: 9px;
+      height: 32px;
+      padding: 0 12px;
+      border: 1px solid var(--nile-blue);
+      border-radius: var(--radius-pill);
+      background: var(--nile-tint);
+      color: var(--nile-blue);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .btn-listen.playing {
+      background: var(--nile-blue);
+      color: #FFFFFF;
+    }
+
+    /* About Screen (Huawei Cloud Architecture) */
+    .arch-diagram {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .arch-tier {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .arch-tier-2 {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .arch-tier-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .arch-box {
+      background: var(--bg-well);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .arch-box.highlight {
+      background: var(--nile-tint);
+      border-color: var(--nile-blue);
+    }
+
+    .arch-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--nile-ink);
+    }
+
+    .arch-role {
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      line-height: 1.25;
+    }
+
+    .arch-arrow {
+      text-align: center;
+      font-size: 12px;
+      color: var(--nile-blue);
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    /* Compact Round Floating SOS Button */
+    .sos-wrap {
+      position: fixed;
+      bottom: 72px;
+      inset-inline-end: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      z-index: 30;
+    }
+
+    @media (min-width: 460px) {
+      .sos-wrap {
+        position: absolute;
+      }
+    }
+
+    .sos-fab {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--sos-red);
+      color: #FFFFFF;
+      border: 2px solid #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-float);
+      cursor: pointer;
+      transition: background-color 0.15s, transform 0.1s;
+    }
+
+    .sos-fab:hover {
+      background: var(--sos-red-hover);
+    }
+
+    .sos-fab:active {
+      transform: scale(0.94);
+    }
+
+    .sos-mini-label {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: var(--sos-red);
+      background: rgba(251, 249, 245, 0.94);
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(217, 45, 32, 0.25);
+      white-space: nowrap;
+      line-height: 1.25;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-hairline);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 7px 6px 9px;
+      z-index: 25;
+    }
+
+    @media (min-width: 460px) {
+      .bottom-nav {
+        position: absolute;
+        left: 0;
+        transform: none;
+      }
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 0;
+      transition: color 0.15s;
+    }
+
+    .nav-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .nav-btn.active {
+      color: var(--nile-blue);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 37, 64, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: screenIn 0.16s ease-out;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 364px;
+      background: var(--bg-surface);
+      border-radius: 20px;
+      padding: 22px 18px 18px;
+      box-shadow: 0 24px 48px rgba(10, 37, 64, 0.24);
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .modal-center {
+      text-align: center;
+    }
+
+    .modal-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: var(--scam-bg);
+      color: var(--sos-red);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--nile-ink);
+    }
+
+    .modal-number {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--sos-red);
+      margin: 8px 0 4px;
+    }
+
+    .modal-desc {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      margin-bottom: 6px;
+    }
+
+    .modal-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .btn-call {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      height: 44px;
+      border-radius: var(--radius-control);
+      background: var(--sos-red);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 9px;
+    }
+
+    .btn-close-modal {
+      width: 100%;
+      height: 40px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-control);
+      background: var(--bg-well);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .report-success {
+      text-align: center;
+      padding: 12px 4px;
+    }
+
+    .report-success-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--fair-fg);
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-top">
+        <div>
+          <h1 id="hdr-title" class="brand-title">SafeTrip Egypt</h1>
+          <p id="hdr-tagline" class="brand-tagline">Know the fair price before you pay</p>
+        </div>
+        <div class="header-actions">
+          <button id="lang-btn" class="hdr-btn" type="button" aria-label="Switch language">عربي</button>
+          <button id="offline-btn" class="hdr-btn" type="button" aria-pressed="false" title="Low-internet mode">Offline</button>
+          <button id="demo-btn" class="hdr-btn" type="button">Demo</button>
+          <button id="about-btn" class="hdr-btn hdr-icon-btn" type="button" aria-label="About SafeTrip Egypt" title="About">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="16" x2="12" y2="12"/>
+              <line x1="12" y1="8" x2="12.01" y2="8"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="header-badges">
+        <span id="badge-egp" class="meta-badge">EGP Guide</span>
+        <span id="badge-demo-data" class="demo-data-badge">Demo data</span>
+      </div>
+    </header>
+
+    <!-- Offline Banner -->
+    <div id="offline-banner" class="status-banner offline-banner" role="status">
+      <span id="offline-banner-text">Offline mode: using saved prices</span>
+    </div>
+
+    <!-- Demo Walkthrough Caption Banner -->
+    <div id="demo-banner" class="status-banner demo-banner" role="status">
+      <span id="demo-caption">Step 1: Scam price detected</span>
+      <button id="demo-stop-btn" class="demo-stop-btn" type="button">Stop</button>
+    </div>
+
+    <!-- Main Content -->
+    <main class="app-main" id="app-main">
+      <!-- SCREEN 1: Price Check -->
+      <section id="screen-price" class="screen active" aria-label="Price Check">
+        <div class="card">
+          <h2 id="lbl-check-heading" class="section-heading">Check a quoted price</h2>
+
+          <div class="form-group">
+            <label id="lbl-category" for="category-select">Category</label>
+            <select id="category-select"></select>
+          </div>
+
+          <div class="form-group">
+            <label id="lbl-item" for="item-select">Item or service</label>
+            <select id="item-select"></select>
+          </div>
+
+          <div id="custom-item-group" class="form-group" style="display: none;">
+            <label id="lbl-custom-item" for="custom-item-input">Custom item name</label>
+            <input type="text" id="custom-item-input" placeholder="e.g. Uber from Zamalek to Citadel" />
+          </div>
+
+          <div class="form-group">
+            <label id="lbl-price" for="price-input">Price you were quoted (EGP)</label>
+            <div class="price-input-wrap">
+              <input type="number" id="price-input" placeholder="200" min="1" inputmode="numeric" />
+              <span id="unit-egp" class="price-unit">EGP</span>
+            </div>
+          </div>
+
+          <div id="price-error" class="error-msg" role="alert"></div>
+
+          <button id="check-price-btn" class="btn-primary" type="button">Check price</button>
+        </div>
+
+        <!-- Result Card -->
+        <div id="result-card" class="card result-card" aria-live="polite">
+          <div class="result-header">
+            <div>
+              <div id="res-item-name" class="result-item-name"></div>
+              <div id="res-quoted-big" class="result-quoted-big tabular"></div>
+            </div>
+            <span id="res-verdict-badge" class="verdict-badge"></span>
+          </div>
+
+          <div class="range-section">
+            <div class="range-track-wrap">
+              <div id="res-marker" class="range-marker" style="left: 50%;">
+                <span id="res-marker-text" class="marker-tag tabular"></span>
+                <span class="marker-stem"></span>
+              </div>
+              <div class="range-bar"></div>
+            </div>
+            <div class="range-scale tabular">
+              <div><span id="lbl-low">Low</span><strong id="res-low"></strong></div>
+              <div><span id="lbl-typical">Typical</span><strong id="res-typical"></strong></div>
+              <div><span id="lbl-high">High</span><strong id="res-high"></strong></div>
+            </div>
+          </div>
+
+          <div id="res-tip" class="tip-callout"></div>
+
+          <!-- What to say Arabic phrase -->
+          <div class="phrase-card">
+            <div id="lbl-what-to-say" class="phrase-label">What to say</div>
+            <div id="phrase-ar" class="phrase-ar"></div>
+            <div id="phrase-translit" class="phrase-translit"></div>
+            <div id="phrase-meaning" class="phrase-meaning"></div>
+          </div>
+
+          <div id="res-posts" class="posts-meta tabular"></div>
+
+          <div class="result-actions">
+            <button id="why-btn" class="btn-secondary" type="button" aria-expanded="false">Why this price?</button>
+            <button id="report-from-result-btn" class="btn-secondary" type="button">Report a scam</button>
+          </div>
+
+          <!-- Why this price panel -->
+          <div id="why-panel" class="why-panel">
+            <div class="why-meta-row">
+              <span id="why-confidence" class="confidence-pill"></span>
+              <span id="why-dates" class="why-dates"></span>
+            </div>
+            <ul id="why-summaries" class="why-list"></ul>
+          </div>
+        </div>
+
+        <!-- Common Scams Swipeable Section -->
+        <div class="scams-section">
+          <h2 id="lbl-common-scams" class="section-heading">Common scams to avoid</h2>
+          <div id="scams-track" class="scams-track"></div>
+        </div>
+
+        <footer id="home-footer" class="home-footer">Powered by Huawei Cloud</footer>
+      </section>
+
+      <!-- SCREEN 2: Sellers and Places -->
+      <section id="screen-sellers" class="screen" aria-label="Sellers and Places">
+        <div class="section-row">
+          <h2 id="lbl-places-heading" class="section-heading">Sellers and places</h2>
+          <button id="report-from-places-btn" class="btn-secondary" type="button">Report a scam</button>
+        </div>
+
+        <div class="places-toolbar">
+          <span id="session-reports-counter" class="session-counter tabular">Reports this session: 0</span>
+        </div>
+
+        <div class="filter-grid">
+          <div>
+            <label id="lbl-filter-cat" for="seller-cat-filter">Category</label>
+            <select id="seller-cat-filter"></select>
+          </div>
+          <div>
+            <label id="lbl-sort-rating" for="seller-sort">Sort by rating</label>
+            <select id="seller-sort"></select>
+          </div>
+        </div>
+
+        <div id="sellers-list"></div>
+      </section>
+
+      <!-- SCREEN 3: AI Agent -->
+      <section id="screen-agent" class="screen" aria-label="AI Agent">
+        <div class="chat-layout">
+          <div class="chips-strip" id="suggestion-chips"></div>
+
+          <div id="chat-messages" class="chat-feed"></div>
+
+          <form id="chat-form" class="chat-compose">
+            <input type="file" id="photo-input" accept="image/*" hidden />
+            <button id="photo-btn" type="button" class="btn-photo" aria-label="Upload place photo" title="Upload a place photo for a story">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+            </button>
+            <input type="text" id="chat-input" placeholder="Ask about a price or send a place photo..." autocomplete="off" />
+            <button id="chat-send-btn" type="submit" class="btn-send">Send</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- SCREEN 4: About (Huawei Cloud Architecture) -->
+      <section id="screen-about" class="screen" aria-label="About SafeTrip Egypt">
+        <div class="section-row">
+          <h2 id="lbl-about-heading" class="section-heading">About SafeTrip Egypt</h2>
+          <button id="about-back-btn" class="btn-secondary" type="button">Back</button>
+        </div>
+
+        <div class="card">
+          <p id="about-intro" style="font-size:13.5px; color:var(--text-secondary); line-height:1.5;">
+            SafeTrip Egypt helps visitors verify local prices in real time using community price benchmarks and an AI bargaining assistant.
+          </p>
+
+          <div class="arch-diagram" aria-label="Huawei Cloud Architecture">
+            <div class="arch-tier">
+              <div class="arch-box highlight">
+                <div class="arch-name">API Gateway</div>
+                <div id="arch-apig" class="arch-role">Routes mobile requests &amp; rate-limits traffic</div>
+              </div>
+            </div>
+            <div class="arch-arrow" aria-hidden="true">↓</div>
+            <div class="arch-tier arch-tier-2">
+              <div class="arch-box">
+                <div class="arch-name">ECS</div>
+                <div id="arch-ecs" class="arch-role">Core API &amp; price-check service</div>
+              </div>
+              <div class="arch-box highlight">
+                <div class="arch-name">ModelArts Studio</div>
+                <div id="arch-ma" class="arch-role">LLM agent &amp; scam text classification</div>
+              </div>
+            </div>
+            <div class="arch-arrow" aria-hidden="true">↓</div>
+            <div class="arch-tier arch-tier-3">
+              <div class="arch-box">
+                <div class="arch-name">RDS</div>
+                <div id="arch-rds" class="arch-role">Verified places &amp; reports</div>
+              </div>
+              <div class="arch-box">
+                <div class="arch-name">Redis</div>
+                <div id="arch-redis" class="arch-role">Fast EGP price cache</div>
+              </div>
+              <div class="arch-box">
+                <div class="arch-name">OBS</div>
+                <div id="arch-obs" class="arch-role">Sample post archives</div>
+              </div>
+            </div>
+          </div>
+
+          <p id="about-powered" style="text-align:center; font-size:12.5px; font-weight:700; color:var(--nile-blue); margin-top:8px;">
+            Powered by Huawei Cloud
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Compact Round Floating SOS Button -->
+    <div class="sos-wrap">
+      <button id="sos-btn" class="sos-fab" type="button" aria-label="Tourism Police Emergency">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+        </svg>
+      </button>
+      <span id="sos-mini-label" class="sos-mini-label">126 SOS</span>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Primary Navigation">
+      <button type="button" class="nav-btn active" data-target="screen-price">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
+          <line x1="7" y1="7" x2="7.01" y2="7"/>
+        </svg>
+        <span id="nav-price">Price Check</span>
+      </button>
+      <button type="button" class="nav-btn" data-target="screen-sellers">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+          <circle cx="12" cy="10" r="3"/>
+        </svg>
+        <span id="nav-places">Places</span>
+      </button>
+      <button type="button" class="nav-btn" data-target="screen-agent">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span id="nav-agent">AI Agent</span>
+      </button>
+    </nav>
+
+    <!-- SOS Modal -->
+    <div id="sos-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sos-title">
+      <div class="modal-card modal-center">
+        <div class="modal-badge" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </div>
+        <div id="sos-title" class="modal-title">Egypt Emergency Help</div>
+        <div id="sos-number" class="modal-number tabular">Tourism Police: 126</div>
+        <p id="sos-desc" class="modal-desc">Egypt Tourism Police hotline</p>
+        <p id="sos-note" class="modal-note">Number shown for demo, verify before use.</p>
+        <a id="sos-call-btn" href="tel:126" class="btn-call">Call now (126)</a>
+        <button id="close-sos-btn" type="button" class="btn-close-modal">Close</button>
+      </div>
+    </div>
+
+    <!-- Report a Scam Modal -->
+    <div id="report-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="report-title">
+      <div class="modal-card">
+        <div class="section-row" style="margin-bottom: 12px;">
+          <div id="report-title" class="modal-title">Report a scam</div>
+        </div>
+
+        <form id="report-form">
+          <div class="form-group">
+            <label id="lbl-rep-cat" for="rep-cat">Category</label>
+            <select id="rep-cat"></select>
+          </div>
+          <div class="form-group">
+            <label id="lbl-rep-item" for="rep-item">Item</label>
+            <select id="rep-item"></select>
+          </div>
+          <div class="form-group">
+            <label id="lbl-rep-price" for="rep-price">Price paid or quoted (EGP)</label>
+            <input type="number" id="rep-price" min="1" inputmode="numeric" placeholder="450" />
+          </div>
+          <div class="form-group">
+            <label id="lbl-rep-place" for="rep-place">Place or area</label>
+            <input type="text" id="rep-place" placeholder="e.g. Giza Gate / Khan El Khalili" />
+          </div>
+          <div class="form-group">
+            <label id="lbl-rep-note" for="rep-note">Optional note</label>
+            <textarea id="rep-note" placeholder="What happened?"></textarea>
+          </div>
+
+          <div id="rep-error" class="error-msg" role="alert"></div>
+
+          <button id="rep-submit-btn" type="submit" class="btn-primary" style="margin-bottom: 8px;">Submit report</button>
+          <button id="rep-cancel-btn" type="button" class="btn-close-modal">Cancel</button>
+        </form>
+
+        <div id="report-confirm" class="report-success" style="display: none;">
+          <div id="rep-confirm-title" class="report-success-title">Thanks, this helps other tourists</div>
+          <p id="rep-confirm-sub" class="modal-desc" style="margin-bottom: 16px;">Your report was saved for this session.</p>
+          <button id="rep-done-btn" type="button" class="btn-primary">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================
+         STATE
+         ========================================================= */
+      let currentLang = "en";
+      let lowNetMode = false;
+      let sessionReports = [];
+      let lastEvaluated = null;
+      let demoTimers = [];
+      let isDemoRunning = false;
+
+      /* =========================================================
+         TRANSLATIONS (EN / AR)
+         ========================================================= */
+      const I18N = {
+        en: {
+          title: "SafeTrip Egypt",
+          tagline: "Know the fair price before you pay",
+          langBtn: "عربي",
+          offlineBtn: "Offline",
+          demoBtn: "Demo",
+          demoStop: "Stop",
+          badgeEgp: "EGP Guide",
+          badgeDemoData: "Demo data",
+          offlineBanner: "Offline mode: using saved prices",
+          checkHeading: "Check a quoted price",
+          category: "Category",
+          item: "Item or service",
+          customItem: "Custom item name",
+          customPlaceholder: "e.g. Uber from Zamalek to Citadel",
+          priceLabel: "Price you were quoted (EGP)",
+          egp: "EGP",
+          checkBtn: "Check price",
+          quotedSuffix: "EGP quoted",
+          low: "Low",
+          typical: "Typical",
+          high: "High",
+          whatToSay: "What to say",
+          whyBtn: "Why this price?",
+          reportBtn: "Report a scam",
+          commonScams: "Common scams to avoid",
+          poweredBy: "Powered by Huawei Cloud",
+          placesHeading: "Sellers and places",
+          reportsSession: (n) => `Reports this session: ${n}`,
+          allCategories: "All categories",
+          sortRating: "Sort by rating",
+          sortDesc: "Highest first",
+          sortAsc: "Lowest first",
+          noPlaces: "No places found in this category.",
+          chatWelcome: "Ask me about any price you were quoted in Egypt, or tap a suggested question above.",
+          chatPlaceholder: "Ask about a price in EGP...",
+          send: "Send",
+          navPrice: "Price Check",
+          navPlaces: "Places",
+          navAgent: "AI Agent",
+          sosMini: "126 SOS",
+          sosTitle: "Egypt Emergency Help",
+          sosNumber: "Tourism Police: 126",
+          sosDesc: "Egypt Tourism Police hotline",
+          sosNote: "Number shown for demo, verify before use.",
+          sosCall: "Call now (126)",
+          close: "Close",
+          back: "Back",
+          aboutHeading: "About SafeTrip Egypt",
+          aboutIntro: "SafeTrip Egypt helps visitors verify local prices in real time using community price benchmarks and an AI bargaining assistant.",
+          archApig: "Routes mobile requests & rate-limits traffic",
+          archEcs: "Core API & price-check service",
+          archMa: "LLM agent & scam text classification",
+          archRds: "Verified places & reports",
+          archRedis: "Fast EGP price cache",
+          archObs: "Sample post archives",
+          errPrice: "Enter a valid quoted price in EGP greater than 0.",
+          errCustom: "Enter a name for your custom item.",
+          errRepPrice: "Enter a valid price greater than 0.",
+          errRepPlace: "Enter the place or area.",
+          postsText: (n) => `Based on ${n} sample posts (demo data)`,
+          customOption: (cat) => `+ Custom item in ${cat}...`,
+          repTitle: "Report a scam",
+          repPrice: "Price paid or quoted (EGP)",
+          repPlace: "Place or area",
+          repPlacePh: "e.g. Giza Gate / Khan El Khalili",
+          repNote: "Optional note",
+          repNotePh: "What happened?",
+          repSubmit: "Submit report",
+          repCancel: "Cancel",
+          repDoneTitle: "Thanks, this helps other tourists",
+          repDoneSub: "Your report was saved for this session.",
+          done: "Done",
+          confLabel: (lvl) => `${lvl} confidence`,
+          confHigh: "High",
+          confMed: "Medium",
+          confLow: "Low",
+          sampleDates: "Sample posts: Jan 2025 – Nov 2026",
+          verdictFair: "Fair",
+          verdictHigh: "Slightly high",
+          verdictScam: "Likely scam",
+          trustTrusted: "Trusted",
+          trustMixed: "Mixed",
+          trustAvoid: "Avoid",
+          step1: "Step 1: Scam price detected",
+          step2: "Step 2: Fair price confirmed",
+          step3: "Step 3: AI Agent price check",
+          step4: "Step 4: Emergency Tourism Police SOS",
+          stepDone: "Demo complete"
+        },
+        ar: {
+          title: "سيف تريب مصر",
+          tagline: "اعرف السعر العادل قبل ما تدفع",
+          langBtn: "EN",
+          offlineBtn: "بدون نت",
+          demoBtn: "عرض",
+          demoStop: "إيقاف",
+          badgeEgp: "دليل الجنيه",
+          badgeDemoData: "بيانات تجريبية",
+          offlineBanner: "وضع عدم الاتصال: استخدام الأسعار المحفوظة",
+          checkHeading: "افحص السعر المطلوب",
+          category: "الفئة",
+          item: "الخدمة أو المنتج",
+          customItem: "اسم المنتج المخصص",
+          customPlaceholder: "مثال: أوبر من الزمالك إلى القلعة",
+          priceLabel: "السعر الذي طُلب منك (جنيه)",
+          egp: "ج.م",
+          checkBtn: "افحص السعر",
+          quotedSuffix: "ج.م مطلوب",
+          low: "الأدنى",
+          typical: "المعتاد",
+          high: "الأعلى",
+          whatToSay: "ماذا تقول",
+          whyBtn: "لماذا هذا السعر؟",
+          reportBtn: "أبلغ عن احتيال",
+          commonScams: "حيل شائعة تجنبها",
+          poweredBy: "مدعوم من Huawei Cloud",
+          placesHeading: "أماكن وبائعون",
+          reportsSession: (n) => `بلاغات هذه الجلسة: ${n}`,
+          allCategories: "كل الفئات",
+          sortRating: "الترتيب بالتقييم",
+          sortDesc: "الأعلى أولاً",
+          sortAsc: "الأقل أولاً",
+          noPlaces: "لا توجد أماكن في هذه الفئة.",
+          chatWelcome: "اسألني عن أي سعر طُلب منك في مصر، أو اختر سؤالاً جاهزاً من الأعلى.",
+          chatPlaceholder: "اسأل عن سعر بالجنيه المصري...",
+          send: "إرسال",
+          navPrice: "فحص السعر",
+          navPlaces: "الأماكن",
+          navAgent: "المساعد الذكي",
+          sosMini: "١٢٦ طوارئ",
+          sosTitle: "مساعدة الطوارئ في مصر",
+          sosNumber: "شرطة السياحة: 126",
+          sosDesc: "الخط الساخن لشرطة السياحة في مصر",
+          sosNote: "رقم توضيحي للعرض، يُرجى التحقق قبل الاستخدام.",
+          sosCall: "اتصل الآن (126)",
+          close: "إغلاق",
+          back: "رجوع",
+          aboutHeading: "عن سيف تريب مصر",
+          aboutIntro: "يساعد سيف تريب مصر الزوار على التحقق من الأسعار المحلية فوراً باستخدام متوسطات المجتمع ومساعد ذكي للتفاوض.",
+          archApig: "توجيه طلبات التطبيق وتنظيم الضغط",
+          archEcs: "الخادم الرئيسي وخدمة فحص الأسعار",
+          archMa: "نموذج الذكاء الاصطناعي وكشف الاحتيال",
+          archRds: "الأماكن الموثوقة والبلاغات",
+          archRedis: "ذاكرة مؤقتة سريعة للأسعار",
+          archObs: "أرشيف المنشورات التجريبية",
+          errPrice: "أدخل سعراً صحيحاً بالجنيه أكبر من 0.",
+          errCustom: "أدخل اسم المنتج المخصص.",
+          errRepPrice: "أدخل سعراً صحيحاً أكبر من 0.",
+          errRepPlace: "أدخل المكان أو المنطقة.",
+          postsText: (n) => `بناءً على ${n} منشوراً تجريبياً (بيانات عرض)`,
+          customOption: (cat) => `+ منتج مخصص في ${cat}...`,
+          repTitle: "أبلغ عن احتيال",
+          repPrice: "السعر المدفوع أو المطلوب (جنيه)",
+          repPlace: "المكان أو المنطقة",
+          repPlacePh: "مثال: بوابة الأهرامات / خان الخليلي",
+          repNote: "ملاحظة اختيارية",
+          repNotePh: "ماذا حدث؟",
+          repSubmit: "إرسال البلاغ",
+          repCancel: "إلغاء",
+          repDoneTitle: "شكراً، هذا يساعد السياح الآخرين",
+          repDoneSub: "تم حفظ بلاغك لهذه الجلسة.",
+          done: "تم",
+          confLabel: (lvl) => `مستوى الثقة: ${lvl}`,
+          confHigh: "مرتفع",
+          confMed: "متوسط",
+          confLow: "منخفض",
+          sampleDates: "عينة المنشورات: يناير 2025 – نوفمبر 2026",
+          verdictFair: "سعر عادل",
+          verdictHigh: "مرتفع قليلاً",
+          verdictScam: "احتمال احتيال",
+          trustTrusted: "موثوق",
+          trustMixed: "متفاوت",
+          trustAvoid: "تجنبه",
+          step1: "الخطوة 1: اكتشاف سعر مبالغ فيه",
+          step2: "الخطوة 2: تأكيد سعر عادل",
+          step3: "الخطوة 3: فحص عبر المساعد الذكي",
+          step4: "الخطوة 4: نافذة طوارئ شرطة السياحة",
+          stepDone: "انتهى العرض"
+        }
+      };
+
+      /* =========================================================
+         MOCK DATA (Bilingual EN / AR)
+         ========================================================= */
+      const CATEGORIES = [
+        { key: "Taxi", en: "Taxi", ar: "تاكسي" },
+        { key: "Bazaar items", en: "Bazaar items", ar: "منتجات البازار" },
+        { key: "Tours", en: "Tours", ar: "جولات سياحية" },
+        { key: "Restaurants", en: "Restaurants", ar: "مطاعم" },
+        { key: "Freelance guides", en: "Freelance guides", ar: "مرشدون مستقلون" }
+      ];
+
+      const PRICE_DATA = {
+        "Taxi": [
+          {
+            id: "taxi-giza-khan",
+            en: "White taxi: Giza Pyramids to Khan El Khalili (~22 km)",
+            ar: "تاكسي أبيض: أهرامات الجيزة إلى خان الخليلي (~22 كم)",
+            low: 140, typical: 200, high: 280, posts: 412,
+            keywords: ["giza", "khan", "khalili", "taxi", "cab", "uber", "تاكسي", "الجيزة", "خان", "الخليلي"]
+          },
+          {
+            id: "taxi-airport-downtown",
+            en: "Airport taxi: Cairo Airport (CAI) to Downtown / Zamalek",
+            ar: "تاكسي المطار: مطار القاهرة إلى وسط البلد / الزمالك",
+            low: 280, typical: 380, high: 520, posts: 638,
+            keywords: ["airport", "cai", "downtown", "zamalek", "cairo", "taxi", "مطار", "وسط البلد", "الزمالك"]
+          },
+          {
+            id: "taxi-downtown-pyramids",
+            en: "White taxi: Downtown Cairo to Giza Pyramids (~18 km)",
+            ar: "تاكسي أبيض: وسط البلد إلى أهرامات الجيزة (~18 كم)",
+            low: 120, typical: 170, high: 240, posts: 347,
+            keywords: ["downtown", "pyramids", "giza", "taxi", "أهرامات", "وسط البلد"]
+          },
+          {
+            id: "taxi-luxor-valley",
+            en: "Taxi: Luxor East Bank to Valley of the Kings (round-trip)",
+            ar: "تاكسي: البر الشرقي بالأقصر إلى وادي الملوك (ذهاب وعودة)",
+            low: 350, typical: 500, high: 700, posts: 218,
+            keywords: ["luxor", "east bank", "valley", "kings", "taxi", "الأقصر", "وادي الملوك"]
+          }
+        ],
+        "Bazaar items": [
+          {
+            id: "bazaar-papyrus",
+            en: "Hand-painted real papyrus (A4 size, Khan El Khalili)",
+            ar: "ورق بردي أصلي مرسوم يدوياً (حجم A4، خان الخليلي)",
+            low: 150, typical: 280, high: 450, posts: 356,
+            keywords: ["papyrus", "painting", "a4", "scroll", "art", "بردي", "لوحة"]
+          },
+          {
+            id: "bazaar-scarab",
+            en: "Carved alabaster small pyramid or scarab (Luxor / Giza)",
+            ar: "هرم صغير أو جعران من الألباستر المنحوت (الأقصر / الجيزة)",
+            low: 100, typical: 200, high: 350, posts: 241,
+            keywords: ["alabaster", "scarab", "pyramid", "statue", "souvenir", "ألباستر", "جعران", "تذكار"]
+          },
+          {
+            id: "bazaar-scarf",
+            en: "100% Egyptian cotton scarf / Keffiyeh (single)",
+            ar: "وشاح / كوفية قطن مصري 100% (قطعة واحدة)",
+            low: 120, typical: 200, high: 300, posts: 318,
+            keywords: ["scarf", "keffiyeh", "cotton", "shawl", "كوفية", "وشاح", "قطن"]
+          },
+          {
+            id: "bazaar-spices",
+            en: "Loose hibiscus & spice gift bag (250g, Khan El Khalili)",
+            ar: "كيس كركديه وتوابل هدايا (250 جم، خان الخليلي)",
+            low: 90, typical: 160, high: 250, posts: 275,
+            keywords: ["spice", "spices", "tea", "hibiscus", "bazaar", "توابل", "كركديه"]
+          }
+        ],
+        "Tours": [
+          {
+            id: "tour-pyramids-half",
+            en: "Giza Pyramids & Sphinx half-day private car + driver (no tickets)",
+            ar: "نصف يوم أهرامات الجيزة وأبو الهول سيارة خاصة + سائق (بدون تذاكر)",
+            low: 900, typical: 1400, high: 2000, posts: 520,
+            keywords: ["pyramids", "sphinx", "half-day", "driver", "tour", "أبو الهول", "جولة"]
+          },
+          {
+            id: "tour-camel-giza",
+            en: "Camel or horse ride inside Giza Plateau (1 hour, per person)",
+            ar: "ركوب جمل أو حصان داخل هضبة الجيزة (ساعة واحدة، للفرد)",
+            low: 350, typical: 550, high: 800, posts: 684,
+            keywords: ["camel", "horse", "ride", "giza", "plateau", "جمل", "حصان", "ركوب"]
+          },
+          {
+            id: "tour-felucca",
+            en: "Private Nile felucca sunset sail in Cairo (1 hr, up to 4 pax)",
+            ar: "رحلة فلوكة خاصة في النيل وقت الغروب بالقاهرة (ساعة، حتى 4 أفراد)",
+            low: 400, typical: 600, high: 900, posts: 390,
+            keywords: ["felucca", "boat", "nile", "sail", "sunset", "فلوكة", "النيل", "مركب"]
+          },
+          {
+            id: "tour-luxor-valley",
+            en: "Luxor West Bank full-day private car + driver (no tickets)",
+            ar: "يوم كامل البر الغربي بالأقصر سيارة خاصة + سائق (بدون تذاكر)",
+            low: 1100, typical: 1600, high: 2300, posts: 312,
+            keywords: ["west bank", "valley", "kings", "luxor", "tour", "البر الغربي", "الأقصر"]
+          }
+        ],
+        "Restaurants": [
+          {
+            id: "food-koshari",
+            en: "Large Koshari bowl + garlic sauce (local shop, Downtown)",
+            ar: "طبق كشري كبير + دقة (محل محلي، وسط البلد)",
+            low: 55, typical: 80, high: 120, posts: 745,
+            keywords: ["koshari", "koshary", "bowl", "meal", "lunch", "كشري", "وجبة"]
+          },
+          {
+            id: "food-breakfast",
+            en: "Ful & Taameya breakfast for two (local eatery)",
+            ar: "فطور فول وطعمية لشخصين (مطعم محلي)",
+            low: 70, typical: 110, high: 160, posts: 488,
+            keywords: ["ful", "foul", "taameya", "falafel", "breakfast", "فول", "طعمية", "فطور"]
+          },
+          {
+            id: "food-kofta",
+            en: "Mixed grill kofta & kebab platter with rice (casual restaurant)",
+            ar: "طبق مشويات كفتة وكباب مع أرز (مطعم متوسط)",
+            low: 260, typical: 380, high: 520, posts: 362,
+            keywords: ["kofta", "kebab", "grill", "dinner", "platter", "كفتة", "كباب", "مشويات"]
+          },
+          {
+            id: "food-mango",
+            en: "Fresh-pressed sugarcane or mango juice (large cup, street stand)",
+            ar: "عصير قصب أو مانجو طازج (كوب كبير)",
+            low: 30, typical: 50, high: 80, posts: 510,
+            keywords: ["mango", "sugarcane", "juice", "drink", "عصير", "مانجو", "قصب"]
+          }
+        ],
+        "Freelance guides": [
+          {
+            id: "guide-day",
+            en: "Licensed Egyptologist private guide — full day Cairo/Giza (8 hrs)",
+            ar: "مرشد مصريات مرخص خاص — يوم كامل القاهرة/الجيزة (8 ساعات)",
+            low: 1400, typical: 2000, high: 2800, posts: 298,
+            keywords: ["egyptologist", "private guide", "guide", "full day", "cairo", "مرشد", "سياحي"]
+          },
+          {
+            id: "guide-museum",
+            en: "Egyptian Museum (Tahrir) private 2-hour guided tour",
+            ar: "جولة خاصة ساعتين مع مرشد في المتحف المصري (التحرير)",
+            low: 600, typical: 900, high: 1300, posts: 234,
+            keywords: ["museum", "tahrir", "egyptian museum", "guide", "المتحف", "التحرير"]
+          },
+          {
+            id: "guide-food-walk",
+            en: "Khan El Khalili & Islamic Cairo 3-hour walking guide",
+            ar: "جولة مشي 3 ساعات مع مرشد في خان الخليلي والقاهرة الإسلامية",
+            low: 700, typical: 1050, high: 1500, posts: 187,
+            keywords: ["walking", "islamic cairo", "food tour", "guide", "khan", "القاهرة الإسلامية"]
+          },
+          {
+            id: "guide-luxor",
+            en: "Karnak & Luxor Temple half-day licensed guide (4 hrs)",
+            ar: "مرشد مرخص نصف يوم لمعبد الكرنك والأقصر (4 ساعات)",
+            low: 1000, typical: 1500, high: 2100, posts: 215,
+            keywords: ["karnak", "luxor temple", "luxor", "guide", "الكرنك", "معبد"]
+          }
+        ]
+      };
+
+      const SELLERS_DATA = [
+        {
+          enName: "Abou Tarek Koshari", arName: "كشري أبو طارق",
+          enArea: "Downtown Cairo", arArea: "وسط البلد، القاهرة",
+          category: "Restaurants", rating: 4.8, trust: "Trusted",
+          enNote: "Fixed menu prices posted clearly at the counter.",
+          arNote: "أسعار ثابتة ومعلنة بوضوح على القائمة."
+        },
+        {
+          enName: "Nile Papyrus Cooperative", arName: "جمعية بردي النيل",
+          enArea: "Giza", arArea: "الجيزة",
+          category: "Bazaar items", rating: 4.6, trust: "Trusted",
+          enNote: "Certified papyrus with transparent price tags.",
+          arNote: "ورق بردي معتمد بأسعار مكتوبة بوضوح."
+        },
+        {
+          enName: "Karim Certified Egyptologist", arName: "كريم — مرشد مصريات معتمد",
+          enArea: "Giza & Cairo", arArea: "الجيزة والقاهرة",
+          category: "Freelance guides", rating: 4.9, trust: "Trusted",
+          enNote: "Licensed Ministry of Tourism badge; clear day rate.",
+          arNote: "كارنيه وزارة السياحة وسعر يومي واضح."
+        },
+        {
+          enName: "El Fishawy Bazaar Corner", arName: "ركن بازار الفيشاوي",
+          enArea: "Khan El Khalili", arArea: "خان الخليلي",
+          category: "Bazaar items", rating: 3.3, trust: "Mixed",
+          enNote: "Good quality spices, but negotiate down 30–40%.",
+          arNote: "توابل جيدة لكن يلزم التفاوض بنسبة 30–40%."
+        },
+        {
+          enName: "Pyramid Gate Camel Stables", arName: "إسطبلات بوابة الأهرامات",
+          enArea: "Giza Plateau", arArea: "هضبة الجيزة",
+          category: "Tours", rating: 2.1, trust: "Avoid",
+          enNote: "Frequent reports of surprise exit fees after the ride.",
+          arNote: "شكاوى متكررة من رسوم إضافية مفاجئة بعد الجولة."
+        },
+        {
+          enName: "Cairo Metered Cab Stand", arName: "موقف تاكسي العداد",
+          enArea: "Zamalek", arArea: "الزمالك",
+          category: "Taxi", rating: 4.4, trust: "Trusted",
+          enNote: "Drivers use the meter or agree on app-matched fares.",
+          arNote: "السائقون يلتزمون بالعداد أو تسعيرة التطبيقات."
+        },
+        {
+          enName: "Airport Arrivals Unofficial Taxis", arName: "تاكسي غير رسمي بصالة الوصول",
+          enArea: "Cairo Airport T3", arArea: "مطار القاهرة مبنى 3",
+          category: "Taxi", rating: 1.7, trust: "Avoid",
+          enNote: "Often quote 2x–3x normal fare; use official white cabs or ride apps.",
+          arNote: "يطلبون ضعفين أو ثلاثة؛ استخدم التاكسي الرسمي أو التطبيقات."
+        },
+        {
+          enName: "Sunset Felucca Dock 4", arName: "مرسى فلوكة الغروب رقم 4",
+          enArea: "Garden City, Nile", arArea: "جاردن سيتي، النيل",
+          category: "Tours", rating: 3.6, trust: "Mixed",
+          enNote: "Good boats; confirm total price for the whole group upfront.",
+          arNote: "مراكب جيدة؛ اتفق على السعر الإجمالي للمجموعة مسبقاً."
+        }
+      ];
+
+      const COMMON_SCAMS = [
+        {
+          cat: "Taxi",
+          enTitle: "\"Broken\" taxi meter",
+          arTitle: "عداد التاكسي \"معطل\"",
+          enAvoid: "Driver claims the meter is broken near tourist gates. Agree on the EGP fare beforehand or use Uber/InDrive.",
+          arAvoid: "يدعي السائق تعطل العداد عند المناطق السياحية. اتفق على السعر مسبقاً أو استخدم تطبيقات التوصيل."
+        },
+        {
+          cat: "Bazaar items",
+          enTitle: "Fake banana-leaf papyrus",
+          arTitle: "بردي مزيف من ورق الموز",
+          enAvoid: "Cheap banana-leaf sheets crack when folded. Real papyrus bends smoothly and costs 150–450 EGP for A4.",
+          arAvoid: "ورق الموز الرخيص يتشقق عند طيه. البردي الحقيقي مرن وسعره 150–450 ج.م لحجم A4."
+        },
+        {
+          cat: "Tours",
+          enTitle: "\"Free\" stops & exit fees",
+          arTitle: "توقفات \"مجانية\" ورسوم نزول",
+          enAvoid: "Drivers add \"free\" perfume/papyrus stops or camel handlers demand extra to dismount. Confirm total EGP upfront.",
+          arAvoid: "توقفات غير مطلوبة أو طلب مبلغ إضافي للنزول من الجمل. أكد السعر الإجمالي قبل البدء."
+        },
+        {
+          cat: "Restaurants",
+          enTitle: "No-menu tourist bill",
+          arTitle: "فاتورة بدون قائمة أسعار",
+          enAvoid: "Always ask for a printed menu with EGP prices before ordering, and check if bread/water extras are charged.",
+          arAvoid: "اطلب دائماً قائمة أسعار مطبوعة بالجنيه قبل الطلب، وتأكد من سعر الإضافات."
+        }
+      ];
+
+      const CHIPS_DATA = [
+        {
+          enLabel: "300 EGP Giza to Khan El Khalili?",
+          arLabel: "300 ج.م تاكسي من الجيزة لخان الخليلي؟",
+          enQuery: "Is 300 EGP fair for a taxi from Giza to Khan El Khalili?",
+          arQuery: "هل 300 جنيه عادل لتاكسي من الجيزة إلى خان الخليلي؟"
+        },
+        {
+          enLabel: "Photo story: Pyramids of Giza",
+          arLabel: "قصة بالصورة: أهرامات الجيزة",
+          photoKey: "pyramids"
+        },
+        {
+          enLabel: "Photo story: Khan El Khalili",
+          arLabel: "قصة بالصورة: خان الخليلي",
+          photoKey: "khan"
+        },
+        {
+          enLabel: "900 EGP for papyrus?",
+          arLabel: "900 ج.م لورق بردي؟",
+          enQuery: "They asked 900 EGP for papyrus, is that a scam?",
+          arQuery: "طلبوا 900 جنيه لورق بردي، هل هذا احتيال؟"
+        },
+        {
+          enLabel: "80 EGP Koshari meal?",
+          arLabel: "80 ج.م طبق كشري؟",
+          enQuery: "Is 80 EGP fair for a Koshari meal?",
+          arQuery: "هل 80 جنيه سعر عادل لطبق كشري؟"
+        }
+      ];
+
+      const LANDMARK_STORIES = {
+        almuizz: {
+          keywords: ["muizz", "al-muizz", "moez", "qalawun", "المعز", "شارع المعز"],
+          enTitle: "Al-Muizz Street · Companion Story",
+          arTitle: "شارع المعز · قصة المرافق",
+          enStory: "Welcome to Al-Muizz li-Din Allah al-Fatimi Street, an open-air museum of Islamic architecture stretching over a kilometer through Historic Cairo. Built in 969 AD, it is lined with Mamluk madrasas, Qalawun's complex, and carved mashrabiya balconies. Tip from your companion: stroll here at golden hour and check fair prices on brass lanterns or mint tea before buying.",
+          arStory: "أهلاً بك في شارع المعز لدين الله الفاطمي، المتحف المفتوح للعمارة الإسلامية الممتد لأكثر من كيلومتر في قلب القاهرة التاريخية. تأسس عام 969م ويضم مدارس مملوكية ومجمع قلاوون ومشربيات خشبية منحوتة. نصيحة مرافقك: تمشّ هنا وقت الغروب وافحص السعر العادل للفوانيس النحاسية أو الشاي بالنعناع قبل الشراء."
+        },
+        pyramids: {
+          keywords: ["pyramid", "giza", "sphinx", "khufu", "أهرام", "جيزة"],
+          enTitle: "Pyramids of Giza · Companion Story",
+          arTitle: "أهرامات الجيزة · قصة المرافق",
+          enStory: "You are standing before the Great Pyramid of Khufu, built over 4,500 years ago from 2.3 million limestone blocks. For nearly four millennia, it stood as the tallest human-made structure on Earth. Tip from your companion: enter through the official ticket gate and agree on any camel ride price in EGP before mounting.",
+          arStory: "أنت تقف الآن أمام الهرم الأكبر للملك خوفو، الذي بُني منذ أكثر من 4,500 عام من نحو 2.3 مليون كتلة حجرية. ظل أطول بناء صنعه الإنسان على وجه الأرض لنحو أربعة آلاف عام. نصيحة مرافقك: استخدم شباك التذاكر الرسمي واتفق على سعر أي جولة مسبقاً."
+        },
+        khan: {
+          keywords: ["khan", "khalili", "bazaar", "mosque", "خان", "خليلي", "بازار"],
+          enTitle: "Khan El Khalili · Companion Story",
+          arTitle: "خان الخليلي · قصة المرافق",
+          enStory: "Founded in 1382 as a Mamluk caravanserai, Khan El Khalili has been Cairo's beating heart of brass, spices, and hand-painted papyrus for over 600 years. Listen for the clink of copper workshops down the side alleys and sip mint tea at historic cafés—just remember friendly bargaining is part of the tradition.",
+          arStory: "تأسس خان الخليلي عام 1382 كوكالة مملوكية، وظل لأكثر من 600 عام قلب القاهرة النابض للتوابل والنحاس والبردي اليدوي. استمتع بصوت ورش النحاس في الأزقة الجانبية وكوب الشاي بالنعناع، وتذكر أن التفاوض اللطيف جزء من متعة المكان."
+        },
+        museum: {
+          keywords: ["museum", "tahrir", "gem", "tut", "متحف", "تحرير"],
+          enTitle: "Egyptian Museum · Companion Story",
+          arTitle: "المتحف المصري · قصة المرافق",
+          enStory: "Opened in 1902 in Tahrir Square, this salmon-pink neoclassical landmark houses over 120,000 ancient artifacts spanning the Old Kingdom to the Greco-Roman era. Take your time in the royal galleries upstairs—and hire only a licensed guide with an official Ministry badge if you want a deep tour.",
+          arStory: "افتُتح هذا الصرح عام 1902 في ميدان التحرير، ويضم أكثر من 120 ألف قطعة أثرية تمتد من الدولة القديمة حتى العصر اليوناني الروماني. استمتع بقاعات المومياوات والكنوز الملكية، واحرص عند طلب مرشد على رؤية كارنيه وزارة السياحة."
+        },
+        karnak: {
+          keywords: ["karnak", "luxor", "temple", "كرنك", "أقصر", "معبد"],
+          enTitle: "Karnak Temple · Companion Story",
+          arTitle: "معبد الكرنك · قصة المرافق",
+          enStory: "Built over 1,500 years by more than thirty pharaohs, Karnak is the largest religious complex of the ancient world. Walk slowly through the Great Hypostyle Hall—its 134 sandstone columns were carved to resemble a primeval papyrus forest rising toward the sun.",
+          arStory: "بُني معبد الكرنك على مدار 1,500 عام بمشاركة أكثر من ثلاثين فرعوناً، وهو أكبر مجمع ديني في العالم القديم. سر ببطء بين أعمدة البهو الكبير البالغ عددها 134 عموداً، والتي صُممت كغابة بردي ترتفع نحو الشمس."
+        },
+        generic: {
+          keywords: [],
+          enTitle: "Egyptian Heritage Spot · Companion Story",
+          arTitle: "معلم مصري · قصة المرافق",
+          enStory: "Every corner of Egypt layers thousands of years of Pharaonic, Coptic, and Islamic history into daily street life. Take a moment to look up at the carved stonework and local craft details—and whenever someone offers a photo, ride, or souvenir, check the fair EGP range here first.",
+          arStory: "في كل زاوية في مصر تمتزج آلاف السنين من التاريخ الفرعوني والقبطي والإسلامي بالحياة اليومية. تأمل تفاصيل النقوش والحرف اليدوية من حولك، وإذا عرض عليك أحد جولة أو تذكاراً فافحص السعر العادل هنا أولاً."
+        }
+      };
+
+      /* =========================================================
+         HELPERS
+         ========================================================= */
+      function getCatLabel(catKey) {
+        const found = CATEGORIES.find((c) => c.key === catKey);
+        return found ? found[currentLang] : catKey;
+      }
+
+      function getItemName(item) {
+        return currentLang === "ar" ? (item.ar || item.en || item.name) : (item.en || item.name);
+      }
+
+      function evaluatePrice(item, quoted) {
+        const t = I18N[currentLang];
+        if (quoted <= item.high) {
+          const isGreat = quoted <= item.typical;
+          return {
+            key: "fair",
+            status: t.verdictFair,
+            badgeClass: "verdict-fair",
+            tip: currentLang === "ar"
+              ? (isGreat
+                ? `سعر ممتاز. ${quoted} ج.م يساوي أو أقل من السعر المعتاد (${item.typical} ج.م).`
+                : `سعر عادل ضمن النطاق الطبيعي. يمكنك التفاوض بلطف حول ${item.typical} ج.م.`)
+              : (isGreat
+                ? `Great price. ${quoted} EGP is at or below the typical ${item.typical} EGP rate.`
+                : `Fair price within the normal range. You can still offer around ${item.typical} EGP.`),
+            phrase: {
+              ar: "شكراً، السعر ده مناسب جداً",
+              translit: "Shukran, el-se'r da monaseb gedan",
+              meaning: currentLang === "ar" ? "شكر للبائع على السعر العادل" : "Thank you, this price is fair"
+            }
+          };
+        }
+        if (quoted <= item.high * 1.4) {
+          return {
+            key: "high",
+            status: t.verdictHigh,
+            badgeClass: "verdict-high",
+            tip: currentLang === "ar"
+              ? `أعلى من النطاق الطبيعي (${item.low}–${item.high} ج.م). اعرض ${item.typical} ج.م.`
+              : `Above the normal ${item.low}–${item.high} EGP range. Offer around ${item.typical} EGP.`,
+            phrase: {
+              ar: `ممكن نتفق على ${item.typical} جنيه؟ ده السعر المعتاد`,
+              translit: `Momken nettefeq ala ${item.typical} geneh? Da el-se'r el-mo'tad`,
+              meaning: currentLang === "ar"
+                ? `اقتراح السعر المعتاد (${item.typical} ج.م) بلطف`
+                : `Can we agree on ${item.typical} EGP? That is the normal price`
+            }
+          };
+        }
+        return {
+          key: "scam",
+          status: t.verdictScam,
+          badgeClass: "verdict-scam",
+          tip: currentLang === "ar"
+            ? `أعلى بكثير من القيمة العادلة. اعرض ${item.typical} ج.م أو انسحب بهدوء.`
+            : `Way above fair value. Offer ${item.typical} EGP or walk away.`,
+          phrase: {
+            ar: "السعر ده غالي جداً، أنا عارف السعر الطبيعي",
+            translit: "El-se'r da ghali gedan, ana aref el-se'r el-tabee'i",
+            meaning: currentLang === "ar" ? "رفض السعر المبالغ فيه بثقة" : "This is too expensive, I know the normal price"
+          }
+        };
+      }
+
+      function getConfidence(posts) {
+        const t = I18N[currentLang];
+        if (posts >= 400) return { label: t.confLabel(t.confHigh), cls: "conf-high" };
+        if (posts >= 250) return { label: t.confLabel(t.confMed), cls: "conf-med" };
+        return { label: t.confLabel(t.confLow), cls: "conf-low" };
+      }
+
+      function getMockSummaries(item) {
+        if (currentLang === "ar") {
+          return [
+            `منشور مجهول #1: دفعت ${item.typical} ج.م بعد الاتفاق قبل البدء.`,
+            `منشور مجهول #2: طُلب مني ${Math.round(item.high * 1.5)} ج.م أولاً، وبعد الرفض قبل بـ ${item.low + 20} ج.م.`,
+            `منشور مجهول #3: السعر الفعلي كان قريباً من ${item.low}–${item.high} ج.م في ساعات النهار.`
+          ];
+        }
+        return [
+          `Anon post #1: Paid ${item.typical} EGP after agreeing on the price upfront.`,
+          `Anon post #2: Quoted ${Math.round(item.high * 1.5)} EGP at first; walked away and got ${item.low + 20} EGP.`,
+          `Anon post #3: Actual rate landed between ${item.low} and ${item.high} EGP.`
+        ];
+      }
+
+      /* =========================================================
+         DOM REFERENCES
+         ========================================================= */
+      const categorySelect = document.getElementById("category-select");
+      const itemSelect = document.getElementById("item-select");
+      const customItemGroup = document.getElementById("custom-item-group");
+      const customItemInput = document.getElementById("custom-item-input");
+      const priceInput = document.getElementById("price-input");
+      const checkBtn = document.getElementById("check-price-btn");
+      const priceError = document.getElementById("price-error");
+      const resultCard = document.getElementById("result-card");
+      const whyBtn = document.getElementById("why-btn");
+      const whyPanel = document.getElementById("why-panel");
+
+      const sellerCatFilter = document.getElementById("seller-cat-filter");
+      const sellerSort = document.getElementById("seller-sort");
+      const sellersList = document.getElementById("sellers-list");
+
+      const chatMessages = document.getElementById("chat-messages");
+      const chatForm = document.getElementById("chat-form");
+      const chatInput = document.getElementById("chat-input");
+      const chipsContainer = document.getElementById("suggestion-chips");
+
+      const navBtns = document.querySelectorAll(".nav-btn");
+      const screens = document.querySelectorAll(".screen");
+
+      const sosBtn = document.getElementById("sos-btn");
+      const sosModal = document.getElementById("sos-modal");
+      const closeSosBtn = document.getElementById("close-sos-btn");
+
+      const reportModal = document.getElementById("report-modal");
+      const reportForm = document.getElementById("report-form");
+      const reportConfirm = document.getElementById("report-confirm");
+      const repCat = document.getElementById("rep-cat");
+      const repItem = document.getElementById("rep-item");
+      const repPrice = document.getElementById("rep-price");
+      const repPlace = document.getElementById("rep-place");
+      const repNote = document.getElementById("rep-note");
+      const repError = document.getElementById("rep-error");
+
+      /* =========================================================
+         SCREEN SWITCHING
+         ========================================================= */
+      function showScreen(targetId) {
+        screens.forEach((s) => s.classList.remove("active"));
+        const target = document.getElementById(targetId);
+        if (target) target.classList.add("active");
+
+        navBtns.forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-target") === targetId);
+        });
+        document.getElementById("app-main").scrollTop = 0;
+      }
+
+      navBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          showScreen(btn.getAttribute("data-target"));
+        });
+      });
+
+      /* =========================================================
+         PRICE CHECK LOGIC
+         ========================================================= */
+      function getCategoryBaseline(category) {
+        const items = PRICE_DATA[category] || [];
+        const count = items.length || 1;
+        return {
+          low: Math.round(items.reduce((s, i) => s + i.low, 0) / count),
+          typical: Math.round(items.reduce((s, i) => s + i.typical, 0) / count),
+          high: Math.round(items.reduce((s, i) => s + i.high, 0) / count),
+          posts: Math.round(items.reduce((s, i) => s + i.posts, 0) / count)
+        };
+      }
+
+      function findItemById(id) {
+        for (const cat of Object.keys(PRICE_DATA)) {
+          const found = PRICE_DATA[cat].find((item) => item.id === id);
+          if (found) return found;
+        }
+        return null;
+      }
+
+      function populateCategories() {
+        const prev = categorySelect.value;
+        categorySelect.innerHTML = "";
+        CATEGORIES.forEach((cat) => {
+          const opt = document.createElement("option");
+          opt.value = cat.key;
+          opt.textContent = cat[currentLang];
+          categorySelect.appendChild(opt);
+        });
+        if (prev && PRICE_DATA[prev]) categorySelect.value = prev;
+        populateItems(categorySelect.value);
+      }
+
+      function syncItemUi() {
+        const isCustom = itemSelect.value === "__custom__";
+        customItemGroup.style.display = isCustom ? "block" : "none";
+        if (isCustom) {
+          priceInput.placeholder = String(getCategoryBaseline(categorySelect.value).typical);
+        } else {
+          const item = findItemById(itemSelect.value);
+          if (item) priceInput.placeholder = String(item.typical);
+        }
+        resultCard.classList.remove("visible");
+        priceError.classList.remove("visible");
+      }
+
+      function populateItems(category) {
+        const prevItem = itemSelect.value;
+        const items = PRICE_DATA[category] || [];
+        itemSelect.innerHTML = "";
+        items.forEach((item) => {
+          const opt = document.createElement("option");
+          opt.value = item.id;
+          opt.textContent = getItemName(item);
+          itemSelect.appendChild(opt);
+        });
+        const customOpt = document.createElement("option");
+        customOpt.value = "__custom__";
+        customOpt.textContent = I18N[currentLang].customOption(getCatLabel(category));
+        itemSelect.appendChild(customOpt);
+
+        if (prevItem && (prevItem === "__custom__" || items.some((i) => i.id === prevItem))) {
+          itemSelect.value = prevItem;
+        }
+        syncItemUi();
+      }
+
+      categorySelect.addEventListener("change", () => populateItems(categorySelect.value));
+      itemSelect.addEventListener("change", syncItemUi);
+
+      function renderResultCard(item, quoted) {
+        const t = I18N[currentLang];
+        const evaluation = evaluatePrice(item, quoted);
+        lastEvaluated = { item, quoted };
+
+        document.getElementById("res-item-name").textContent = getItemName(item);
+        document.getElementById("res-quoted-big").innerHTML = `${quoted}<span>${t.quotedSuffix}</span>`;
+
+        const badge = document.getElementById("res-verdict-badge");
+        badge.textContent = evaluation.status;
+        badge.className = `verdict-badge ${evaluation.badgeClass}`;
+
+        const egp = t.egp;
+        document.getElementById("res-low").textContent = `${item.low} ${egp}`;
+        document.getElementById("res-typical").textContent = `${item.typical} ${egp}`;
+        document.getElementById("res-high").textContent = `${item.high} ${egp}`;
+
+        const maxScale = item.high * 1.6;
+        const rawPct = (quoted / maxScale) * 100;
+        const clampedPct = Math.max(6, Math.min(94, rawPct));
+        document.getElementById("res-marker").style.left = `${clampedPct}%`;
+        document.getElementById("res-marker-text").textContent = `${quoted} ${egp}`;
+
+        document.getElementById("res-tip").textContent = evaluation.tip;
+
+        document.getElementById("phrase-ar").textContent = evaluation.phrase.ar;
+        document.getElementById("phrase-translit").textContent = evaluation.phrase.translit;
+        document.getElementById("phrase-meaning").textContent = evaluation.phrase.meaning;
+
+        document.getElementById("res-posts").textContent = t.postsText(item.posts);
+
+        // Populate "Why this price?" panel
+        const conf = getConfidence(item.posts);
+        const confEl = document.getElementById("why-confidence");
+        confEl.textContent = conf.label;
+        confEl.className = `confidence-pill ${conf.cls}`;
+        document.getElementById("why-dates").textContent = t.sampleDates;
+
+        const sumList = document.getElementById("why-summaries");
+        sumList.innerHTML = "";
+        getMockSummaries(item).forEach((txt) => {
+          const li = document.createElement("li");
+          li.textContent = txt;
+          sumList.appendChild(li);
+        });
+
+        whyPanel.classList.remove("open");
+        whyBtn.setAttribute("aria-expanded", "false");
+
+        resultCard.classList.remove("visible");
+        void resultCard.offsetWidth;
+        resultCard.classList.add("visible");
+        resultCard.scrollIntoView({ behavior: lowNetMode ? "auto" : "smooth", block: "start" });
+      }
+
+      function runPriceCheck() {
+        const t = I18N[currentLang];
+        const raw = priceInput.value.trim();
+        const quoted = Number(raw);
+
+        if (!raw || Number.isNaN(quoted) || quoted <= 0) {
+          priceError.textContent = t.errPrice;
+          priceError.classList.add("visible");
+          resultCard.classList.remove("visible");
+          return;
+        }
+
+        let item;
+        if (itemSelect.value === "__custom__") {
+          const customName = customItemInput.value.trim();
+          if (!customName) {
+            priceError.textContent = t.errCustom;
+            priceError.classList.add("visible");
+            resultCard.classList.remove("visible");
+            return;
+          }
+          const base = getCategoryBaseline(categorySelect.value);
+          item = {
+            id: "__custom__",
+            en: `${customName} (${getCatLabel(categorySelect.value)})`,
+            ar: `${customName} (${getCatLabel(categorySelect.value)})`,
+            low: base.low,
+            typical: base.typical,
+            high: base.high,
+            posts: base.posts
+          };
+        } else {
+          item = findItemById(itemSelect.value);
+        }
+
+        priceError.classList.remove("visible");
+        if (!item) return;
+        renderResultCard(item, quoted);
+      }
+
+      checkBtn.addEventListener("click", runPriceCheck);
+      priceInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") runPriceCheck();
+      });
+
+      whyBtn.addEventListener("click", () => {
+        const isOpen = whyPanel.classList.toggle("open");
+        whyBtn.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      /* =========================================================
+         COMMON SCAMS CARDS
+         ========================================================= */
+      function renderCommonScams() {
+        const track = document.getElementById("scams-track");
+        track.innerHTML = "";
+        COMMON_SCAMS.forEach((s) => {
+          const card = document.createElement("div");
+          card.className = "scam-tip-card";
+          card.innerHTML = `
+            <span class="scam-cat-pill">${getCatLabel(s.cat)}</span>
+            <div class="scam-tip-title">${currentLang === "ar" ? s.arTitle : s.enTitle}</div>
+            <p class="scam-tip-avoid">${currentLang === "ar" ? s.arAvoid : s.enAvoid}</p>
+          `;
+          track.appendChild(card);
+        });
+      }
+
+      /* =========================================================
+         SELLERS & PLACES
+         ========================================================= */
+      function populateSellerFilters() {
+        const t = I18N[currentLang];
+        const prevCat = sellerCatFilter.value || "All";
+        const prevSort = sellerSort.value || "desc";
+
+        sellerCatFilter.innerHTML = "";
+        const allOpt = document.createElement("option");
+        allOpt.value = "All";
+        allOpt.textContent = t.allCategories;
+        sellerCatFilter.appendChild(allOpt);
+
+        CATEGORIES.forEach((c) => {
+          const opt = document.createElement("option");
+          opt.value = c.key;
+          opt.textContent = c[currentLang];
+          sellerCatFilter.appendChild(opt);
+        });
+        sellerCatFilter.value = prevCat;
+
+        sellerSort.innerHTML = `
+          <option value="desc">${t.sortDesc}</option>
+          <option value="asc">${t.sortAsc}</option>
+        `;
+        sellerSort.value = prevSort;
+      }
+
+      function renderStars(rating) {
+        const full = Math.round(rating);
+        return "★".repeat(full) + "☆".repeat(5 - full);
+      }
+
+      function getTrustLabel(trust) {
+        const t = I18N[currentLang];
+        if (trust === "Trusted") return t.trustTrusted;
+        if (trust === "Mixed") return t.trustMixed;
+        return t.trustAvoid;
+      }
+
+      function renderSellers() {
+        const t = I18N[currentLang];
+        const cat = sellerCatFilter.value || "All";
+        const sortDir = sellerSort.value || "desc";
+
+        const filtered = SELLERS_DATA
+          .filter((s) => cat === "All" || s.category === cat)
+          .slice()
+          .sort((a, b) => (sortDir === "desc" ? b.rating - a.rating : a.rating - b.rating));
+
+        sellersList.innerHTML = "";
+        if (filtered.length === 0) {
+          sellersList.innerHTML = `<div class="card"><p style="color:var(--text-secondary);font-size:14px;">${t.noPlaces}</p></div>`;
+          return;
+        }
+
+        filtered.forEach((s) => {
+          const card = document.createElement("div");
+          card.className = "seller-card";
+          const name = currentLang === "ar" ? s.arName : s.enName;
+          const area = currentLang === "ar" ? s.arArea : s.enArea;
+          const note = currentLang === "ar" ? s.arNote : s.enNote;
+
+          card.innerHTML = `
+            <div class="seller-top">
+              <div>
+                <div class="seller-name">${name}</div>
+                <div class="seller-meta-row">
+                  <span>${area}</span>
+                  <span class="seller-cat-tag">${getCatLabel(s.category)}</span>
+                </div>
+              </div>
+              <span class="trust-pill trust-${s.trust}">${getTrustLabel(s.trust)}</span>
+            </div>
+            <div class="seller-rating tabular">
+              <span class="stars" aria-label="${s.rating} / 5">${renderStars(s.rating)}</span>
+              <span>${s.rating.toFixed(1)}</span>
+            </div>
+            <p class="seller-note">${note}</p>
+          `;
+          sellersList.appendChild(card);
+        });
+      }
+
+      sellerCatFilter.addEventListener("change", renderSellers);
+      sellerSort.addEventListener("change", renderSellers);
+
+      /* =========================================================
+         AI AGENT (Mocked — Huawei Cloud ModelArts Studio hook)
+         ========================================================= */
+      function renderChips() {
+        chipsContainer.innerHTML = "";
+        CHIPS_DATA.forEach((ch) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip-btn";
+          btn.textContent = currentLang === "ar" ? ch.arLabel : ch.enLabel;
+          if (ch.photoKey) {
+            btn.setAttribute("data-photo", ch.photoKey);
+          } else {
+            btn.setAttribute("data-q", currentLang === "ar" ? ch.arQuery : ch.enQuery);
+          }
+          chipsContainer.appendChild(btn);
+        });
+      }
+
+      /**
+       * callVisionCompanion(hintText)
+       * ---------------------------------------------------------
+       * Replace this mock with a call to Huawei Cloud ModelArts Studio
+       * Vision-Language Model (VLM) + SIS Text-to-Speech in production.
+       * ---------------------------------------------------------
+       */
+      function callVisionCompanion(hintText) {
+        const lower = (hintText || "").toLowerCase();
+        let chosen = LANDMARK_STORIES.generic;
+        for (const key of Object.keys(LANDMARK_STORIES)) {
+          if (key === "generic") continue;
+          if (LANDMARK_STORIES[key].keywords.some((kw) => lower.includes(kw))) {
+            chosen = LANDMARK_STORIES[key];
+            break;
+          }
+        }
+        return {
+          title: currentLang === "ar" ? chosen.arTitle : chosen.enTitle,
+          story: currentLang === "ar" ? chosen.arStory : chosen.enStory
+        };
+      }
+
+      let activeListenBtn = null;
+      function stopSpeech() {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+        if (activeListenBtn) {
+          activeListenBtn.classList.remove("playing");
+          activeListenBtn.textContent = currentLang === "ar" ? "🔊 استمع للقصة" : "🔊 Listen";
+          activeListenBtn = null;
+        }
+      }
+
+      function toggleSpeakStory(text, btn) {
+        if (!("speechSynthesis" in window)) {
+          btn.textContent = currentLang === "ar" ? "الصوت غير مدعوم" : "Audio unavailable";
+          return;
+        }
+        if (activeListenBtn === btn) {
+          stopSpeech();
+          return;
+        }
+        stopSpeech();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = currentLang === "ar" ? "ar-EG" : "en-US";
+        utter.rate = 0.98;
+        activeListenBtn = btn;
+        btn.classList.add("playing");
+        btn.textContent = currentLang === "ar" ? "⏹ إيقاف" : "⏹ Stop";
+        utter.onend = () => stopSpeech();
+        utter.onerror = () => stopSpeech();
+        window.speechSynthesis.speak(utter);
+      }
+
+      function makeDemoLandmarkSvg(key) {
+        const label = key === "khan" ? "Khan El Khalili" : "Pyramids of Giza";
+        const bg = key === "khan" ? "%231B3B5A" : "%23D4942A";
+        return `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='180' viewBox='0 0 320 180'><rect width='320' height='180' fill='${bg}'/><polygon points='40,150 120,55 200,150' fill='%23F3EFE8' opacity='0.9'/><polygon points='150,150 225,75 295,150' fill='%23E2DDD3' opacity='0.85'/><text x='16' y='28' fill='%23FFFFFF' font-family='sans-serif' font-size='14' font-weight='bold'>${label}</text></svg>`;
+      }
+
+      function handlePhotoStory(hintText, previewUrl, userCaption) {
+        const userDiv = document.createElement("div");
+        userDiv.className = "msg msg-user";
+        if (previewUrl) {
+          const img = document.createElement("img");
+          img.src = previewUrl;
+          img.alt = userCaption;
+          img.className = "chat-thumb";
+          userDiv.appendChild(img);
+        }
+        const cap = document.createElement("div");
+        cap.textContent = userCaption;
+        userDiv.appendChild(cap);
+        chatMessages.appendChild(userDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+
+        const respond = () => {
+          const res = callVisionCompanion(hintText);
+          const botDiv = document.createElement("div");
+          botDiv.className = "msg msg-bot";
+
+          const badge = document.createElement("div");
+          badge.className = "companion-badge";
+          badge.textContent = res.title;
+          botDiv.appendChild(badge);
+
+          const p = document.createElement("div");
+          p.textContent = res.story;
+          botDiv.appendChild(p);
+
+          const listenBtn = document.createElement("button");
+          listenBtn.type = "button";
+          listenBtn.className = "btn-listen";
+          listenBtn.textContent = currentLang === "ar" ? "🔊 استمع للقصة" : "🔊 Listen";
+          listenBtn.addEventListener("click", () => toggleSpeakStory(res.story, listenBtn));
+          botDiv.appendChild(listenBtn);
+
+          chatMessages.appendChild(botDiv);
+          chatMessages.scrollTop = chatMessages.scrollHeight;
+        };
+
+        if (lowNetMode) {
+          respond();
+        } else {
+          setTimeout(respond, 240);
+        }
+      }
+
+      /**
+       * callAgent(message)
+       * ---------------------------------------------------------
+       * Replace the mock implementation below with a real fetch()
+       * call to your LLM endpoint on Huawei Cloud ModelArts Studio
+       * when deploying to production.
+       * ---------------------------------------------------------
+       */
+      function callAgent(message) {
+        const text = message.toLowerCase();
+        const priceMatch = text.match(/(\d+(?:\.\d+)?)/);
+        const quoted = priceMatch ? Number(priceMatch[1]) : null;
+
+        let bestItem = null;
+        let bestScore = 0;
+
+        for (const cat of Object.keys(PRICE_DATA)) {
+          for (const item of PRICE_DATA[cat]) {
+            let score = 0;
+            const words = (item.en + " " + item.ar).toLowerCase().split(/\s+/);
+            words.forEach((w) => {
+              if (w.length > 2 && text.includes(w)) score += 2;
+            });
+            item.keywords.forEach((kw) => {
+              if (text.includes(kw)) score += 3;
+            });
+            if (score > bestScore) {
+              bestScore = score;
+              bestItem = item;
+            }
+          }
+        }
+
+        if (!bestItem || bestScore < 2) {
+          if (currentLang === "ar") {
+            return {
+              verdict: null,
+              html:
+                "لم أتمكن من تحديد الخدمة المطلوبة. جرّب أحد هذه الأمثلة:<br><br>" +
+                "• <em>\"هل 300 جنيه عادل لتاكسي من الجيزة إلى خان الخليلي؟\"</em><br>" +
+                "• <em>\"طلبوا 900 جنيه لورق بردي، هل هذا احتيال؟\"</em>"
+            };
+          }
+          return {
+            verdict: null,
+            html:
+              "I couldn't match that item. Try asking one of these:<br><br>" +
+              "• <em>\"Is 300 EGP fair for a taxi from Giza to Khan El Khalili?\"</em><br>" +
+              "• <em>\"They asked 900 EGP for papyrus, is that a scam?\"</em>"
+          };
+        }
+
+        const itemName = getItemName(bestItem);
+
+        if (quoted === null || quoted <= 0) {
+          if (currentLang === "ar") {
+            return {
+              verdict: null,
+              html:
+                `بالنسبة لـ <strong>${itemName}</strong>، النطاق العادل هو <strong>${bestItem.low}–${bestItem.high} ج.م</strong> (المعتاد: <strong>${bestItem.typical} ج.م</strong>، بناءً على ${bestItem.posts} منشوراً تجريبياً).<br><br>` +
+                `أخبرني بالسعر الذي طُلب منك لأتحقق لك.`
+            };
+          }
+          return {
+            verdict: null,
+            html:
+              `For <strong>${itemName}</strong>, the fair range is <strong>${bestItem.low}–${bestItem.high} EGP</strong> (typical: <strong>${bestItem.typical} EGP</strong>, based on ${bestItem.posts} sample posts).<br><br>` +
+              `Share the price you were quoted and I will check if it is fair.`
+          };
+        }
+
+        const evalRes = evaluatePrice(bestItem, quoted);
+        if (currentLang === "ar") {
+          return {
+            verdict: evalRes,
+            html:
+              `<strong>${itemName}</strong><br>` +
+              `النطاق العادل: <strong>${bestItem.low}–${bestItem.high} ج.م</strong> (المعتاد ${bestItem.typical} ج.م).<br>` +
+              `السعر المطلوب: <strong>${quoted} ج.م</strong>.<br><br>` +
+              `<strong>الخطوة التالية:</strong> ${evalRes.tip}`
+          };
+        }
+        return {
+          verdict: evalRes,
+          html:
+            `<strong>${itemName}</strong><br>` +
+            `Fair range: <strong>${bestItem.low}–${bestItem.high} EGP</strong> (typical ${bestItem.typical} EGP).<br>` +
+            `Quoted: <strong>${quoted} EGP</strong>.<br><br>` +
+            `<strong>Next step:</strong> ${evalRes.tip}`
+        };
+      }
+
+      function appendMessage(content, sender, verdict) {
+        const div = document.createElement("div");
+        div.className = `msg ${sender === "user" ? "msg-user" : "msg-bot"}`;
+
+        if (sender === "bot" && verdict) {
+          const tag = document.createElement("div");
+          tag.className = `msg-verdict-tag ${verdict.badgeClass}`;
+          tag.textContent = verdict.status;
+          div.appendChild(tag);
+          const body = document.createElement("div");
+          body.innerHTML = content;
+          div.appendChild(body);
+        } else if (sender === "bot") {
+          div.innerHTML = content;
+        } else {
+          div.textContent = content;
+        }
+
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      function handleUserQuery(text) {
+        const trimmed = text.trim();
+        if (!trimmed) return;
+
+        appendMessage(trimmed, "user");
+        chatInput.value = "";
+
+        const delay = lowNetMode ? 0 : 200;
+        if (delay === 0) {
+          const reply = callAgent(trimmed);
+          appendMessage(reply.html, "bot", reply.verdict);
+        } else {
+          setTimeout(() => {
+            const reply = callAgent(trimmed);
+            appendMessage(reply.html, "bot", reply.verdict);
+          }, delay);
+        }
+      }
+
+      chatForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        handleUserQuery(chatInput.value);
+      });
+
+      chatInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          handleUserQuery(chatInput.value);
+        }
+      });
+
+      const photoBtn = document.getElementById("photo-btn");
+      const photoInput = document.getElementById("photo-input");
+
+      photoBtn.addEventListener("click", () => photoInput.click());
+      photoInput.addEventListener("change", () => {
+        const file = photoInput.files && photoInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const caption = currentLang === "ar"
+            ? `صورة مكان سياحي: ${file.name}`
+            : `Landmark photo: ${file.name}`;
+          handlePhotoStory(file.name, String(reader.result || ""), caption);
+        };
+        reader.readAsDataURL(file);
+        photoInput.value = "";
+      });
+
+      chipsContainer.addEventListener("click", (e) => {
+        const chip = e.target.closest(".chip-btn");
+        if (!chip) return;
+        const photoKey = chip.getAttribute("data-photo");
+        if (photoKey) {
+          const caption = chip.textContent;
+          handlePhotoStory(photoKey, makeDemoLandmarkSvg(photoKey), caption);
+          return;
+        }
+        handleUserQuery(chip.getAttribute("data-q"));
+      });
+
+      /* =========================================================
+         REPORT A SCAM MODAL (In-Memory Session Counter)
+         ========================================================= */
+      function populateReportCategories(preselectCat, preselectItemId) {
+        repCat.innerHTML = "";
+        CATEGORIES.forEach((c) => {
+          const opt = document.createElement("option");
+          opt.value = c.key;
+          opt.textContent = c[currentLang];
+          repCat.appendChild(opt);
+        });
+        if (preselectCat && PRICE_DATA[preselectCat]) repCat.value = preselectCat;
+        populateReportItems(repCat.value, preselectItemId);
+      }
+
+      function populateReportItems(category, preselectItemId) {
+        const items = PRICE_DATA[category] || [];
+        repItem.innerHTML = "";
+        items.forEach((it) => {
+          const opt = document.createElement("option");
+          opt.value = it.id;
+          opt.textContent = getItemName(it);
+          repItem.appendChild(opt);
+        });
+        if (preselectItemId && items.some((i) => i.id === preselectItemId)) {
+          repItem.value = preselectItemId;
+        }
+      }
+
+      repCat.addEventListener("change", () => populateReportItems(repCat.value));
+
+      function openReportModal(prefillFromResult) {
+        reportForm.style.display = "block";
+        reportConfirm.style.display = "none";
+        repError.classList.remove("visible");
+
+        if (prefillFromResult && lastEvaluated) {
+          populateReportCategories(categorySelect.value, itemSelect.value);
+          repPrice.value = String(lastEvaluated.quoted);
+        } else {
+          populateReportCategories(categorySelect.value);
+          repPrice.value = "";
+        }
+        repPlace.value = "";
+        repNote.value = "";
+        reportModal.classList.add("open");
+      }
+
+      function updateSessionCounter() {
+        document.getElementById("session-reports-counter").textContent =
+          I18N[currentLang].reportsSession(sessionReports.length);
+      }
+
+      document.getElementById("report-from-result-btn").addEventListener("click", () => openReportModal(true));
+      document.getElementById("report-from-places-btn").addEventListener("click", () => openReportModal(false));
+      document.getElementById("rep-cancel-btn").addEventListener("click", () => reportModal.classList.remove("open"));
+      document.getElementById("rep-done-btn").addEventListener("click", () => reportModal.classList.remove("open"));
+
+      reportModal.addEventListener("click", (e) => {
+        if (e.target === reportModal) reportModal.classList.remove("open");
+      });
+
+      reportForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const t = I18N[currentLang];
+        const priceVal = Number(repPrice.value.trim());
+        const placeVal = repPlace.value.trim();
+
+        if (!repPrice.value.trim() || Number.isNaN(priceVal) || priceVal <= 0) {
+          repError.textContent = t.errRepPrice;
+          repError.classList.add("visible");
+          return;
+        }
+        if (!placeVal) {
+          repError.textContent = t.errRepPlace;
+          repError.classList.add("visible");
+          return;
+        }
+
+        repError.classList.remove("visible");
+        sessionReports.push({
+          category: repCat.value,
+          item: repItem.value,
+          price: priceVal,
+          place: placeVal,
+          note: repNote.value.trim()
+        });
+        updateSessionCounter();
+        reportForm.style.display = "none";
+        reportConfirm.style.display = "block";
+      });
+
+      /* =========================================================
+         LANGUAGE TOGGLE (EN <-> AR with RTL)
+         ========================================================= */
+      function applyLanguage() {
+        const t = I18N[currentLang];
+        document.documentElement.lang = currentLang;
+        document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+
+        document.getElementById("hdr-title").textContent = t.title;
+        document.getElementById("hdr-tagline").textContent = t.tagline;
+        document.getElementById("lang-btn").textContent = t.langBtn;
+        document.getElementById("offline-btn").textContent = t.offlineBtn;
+        document.getElementById("demo-btn").textContent = t.demoBtn;
+        document.getElementById("demo-stop-btn").textContent = t.demoStop;
+        document.getElementById("badge-egp").textContent = t.badgeEgp;
+        document.getElementById("badge-demo-data").textContent = t.badgeDemoData;
+        document.getElementById("offline-banner-text").textContent = t.offlineBanner;
+
+        document.getElementById("lbl-check-heading").textContent = t.checkHeading;
+        document.getElementById("lbl-category").textContent = t.category;
+        document.getElementById("lbl-item").textContent = t.item;
+        document.getElementById("lbl-custom-item").textContent = t.customItem;
+        customItemInput.placeholder = t.customPlaceholder;
+        document.getElementById("lbl-price").textContent = t.priceLabel;
+        document.getElementById("unit-egp").textContent = t.egp;
+        checkBtn.textContent = t.checkBtn;
+
+        document.getElementById("lbl-low").textContent = t.low;
+        document.getElementById("lbl-typical").textContent = t.typical;
+        document.getElementById("lbl-high").textContent = t.high;
+        document.getElementById("lbl-what-to-say").textContent = t.whatToSay;
+        whyBtn.textContent = t.whyBtn;
+        document.getElementById("report-from-result-btn").textContent = t.reportBtn;
+        document.getElementById("lbl-common-scams").textContent = t.commonScams;
+        document.getElementById("home-footer").textContent = t.poweredBy;
+
+        document.getElementById("lbl-places-heading").textContent = t.placesHeading;
+        document.getElementById("report-from-places-btn").textContent = t.reportBtn;
+        document.getElementById("lbl-filter-cat").textContent = t.category;
+        document.getElementById("lbl-sort-rating").textContent = t.sortRating;
+
+        chatInput.placeholder = t.chatPlaceholder;
+        document.getElementById("chat-send-btn").textContent = t.send;
+
+        document.getElementById("nav-price").textContent = t.navPrice;
+        document.getElementById("nav-places").textContent = t.navPlaces;
+        document.getElementById("nav-agent").textContent = t.navAgent;
+
+        document.getElementById("sos-mini-label").textContent = t.sosMini;
+        document.getElementById("sos-title").textContent = t.sosTitle;
+        document.getElementById("sos-number").textContent = t.sosNumber;
+        document.getElementById("sos-desc").textContent = t.sosDesc;
+        document.getElementById("sos-note").textContent = t.sosNote;
+        document.getElementById("sos-call-btn").textContent = t.sosCall;
+        closeSosBtn.textContent = t.close;
+
+        document.getElementById("lbl-about-heading").textContent = t.aboutHeading;
+        document.getElementById("about-back-btn").textContent = t.back;
+        document.getElementById("about-intro").textContent = t.aboutIntro;
+        document.getElementById("arch-apig").textContent = t.archApig;
+        document.getElementById("arch-ecs").textContent = t.archEcs;
+        document.getElementById("arch-ma").textContent = t.archMa;
+        document.getElementById("arch-rds").textContent = t.archRds;
+        document.getElementById("arch-redis").textContent = t.archRedis;
+        document.getElementById("arch-obs").textContent = t.archObs;
+        document.getElementById("about-powered").textContent = t.poweredBy;
+
+        document.getElementById("report-title").textContent = t.repTitle;
+        document.getElementById("lbl-rep-cat").textContent = t.category;
+        document.getElementById("lbl-rep-item").textContent = t.item;
+        document.getElementById("lbl-rep-price").textContent = t.repPrice;
+        document.getElementById("lbl-rep-place").textContent = t.repPlace;
+        repPlace.placeholder = t.repPlacePh;
+        document.getElementById("lbl-rep-note").textContent = t.repNote;
+        repNote.placeholder = t.repNotePh;
+        document.getElementById("rep-submit-btn").textContent = t.repSubmit;
+        document.getElementById("rep-cancel-btn").textContent = t.repCancel;
+        document.getElementById("rep-confirm-title").textContent = t.repDoneTitle;
+        document.getElementById("rep-confirm-sub").textContent = t.repDoneSub;
+        document.getElementById("rep-done-btn").textContent = t.done;
+
+        populateCategories();
+        populateSellerFilters();
+        renderSellers();
+        renderCommonScams();
+        renderChips();
+        updateSessionCounter();
+
+        // Reset welcome message if only initial message exists
+        if (chatMessages.children.length <= 1) {
+          chatMessages.innerHTML = `<div class="msg msg-bot">${t.chatWelcome}</div>`;
+        }
+
+        // Re-render active result card in the new language
+        if (resultCard.classList.contains("visible") && lastEvaluated) {
+          renderResultCard(lastEvaluated.item, lastEvaluated.quoted);
+        }
+      }
+
+      document.getElementById("lang-btn").addEventListener("click", () => {
+        currentLang = currentLang === "en" ? "ar" : "en";
+        applyLanguage();
+      });
+
+      /* =========================================================
+         LOW-INTERNET MODE TOGGLE
+         ========================================================= */
+      const offlineBtn = document.getElementById("offline-btn");
+      const offlineBanner = document.getElementById("offline-banner");
+
+      offlineBtn.addEventListener("click", () => {
+        lowNetMode = !lowNetMode;
+        document.body.classList.toggle("low-net", lowNetMode);
+        offlineBtn.classList.toggle("active-toggle", lowNetMode);
+        offlineBtn.setAttribute("aria-pressed", String(lowNetMode));
+        offlineBanner.classList.toggle("visible", lowNetMode);
+      });
+
+      /* =========================================================
+         ABOUT SCREEN
+         ========================================================= */
+      document.getElementById("about-btn").addEventListener("click", () => showScreen("screen-about"));
+      document.getElementById("about-back-btn").addEventListener("click", () => showScreen("screen-price"));
+
+      /* =========================================================
+         SOS MODAL
+         ========================================================= */
+      sosBtn.addEventListener("click", () => sosModal.classList.add("open"));
+      closeSosBtn.addEventListener("click", () => sosModal.classList.remove("open"));
+      sosModal.addEventListener("click", (e) => {
+        if (e.target === sosModal) sosModal.classList.remove("open");
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          sosModal.classList.remove("open");
+          reportModal.classList.remove("open");
+        }
+      });
+
+      /* =========================================================
+         DEMO MODE (60-second scripted walkthrough)
+         ========================================================= */
+      const demoBtn = document.getElementById("demo-btn");
+      const demoBanner = document.getElementById("demo-banner");
+      const demoCaption = document.getElementById("demo-caption");
+
+      function stopDemo() {
+        demoTimers.forEach((id) => clearTimeout(id));
+        demoTimers = [];
+        isDemoRunning = false;
+        demoBtn.classList.remove("demo-running");
+        demoBanner.classList.remove("visible");
+      }
+
+      function startDemo() {
+        if (isDemoRunning) {
+          stopDemo();
+          return;
+        }
+        isDemoRunning = true;
+        demoBtn.classList.add("demo-running");
+        demoBanner.classList.add("visible");
+        sosModal.classList.remove("open");
+        reportModal.classList.remove("open");
+
+        const t = () => I18N[currentLang];
+
+        // Clear any earlier chat messages when demo starts
+        chatMessages.innerHTML = `<div class="msg msg-bot">${t().chatWelcome}</div>`;
+
+        // Step 1 (0s): Scam price check
+        demoCaption.textContent = t().step1;
+        showScreen("screen-price");
+        categorySelect.value = "Taxi";
+        populateItems("Taxi");
+        itemSelect.value = "taxi-giza-khan";
+        syncItemUi();
+        priceInput.value = "450";
+        runPriceCheck();
+
+        demoTimers.push(setTimeout(() => {
+          whyPanel.classList.add("open");
+          whyBtn.setAttribute("aria-expanded", "true");
+          whyPanel.scrollIntoView({ behavior: lowNetMode ? "auto" : "smooth", block: "nearest" });
+        }, 4500));
+
+        // Step 2 (15s): Fair price check
+        demoTimers.push(setTimeout(() => {
+          demoCaption.textContent = t().step2;
+          categorySelect.value = "Restaurants";
+          populateItems("Restaurants");
+          itemSelect.value = "food-koshari";
+          syncItemUi();
+          priceInput.value = "80";
+          runPriceCheck();
+        }, 15000));
+
+        // Step 3 (30s): AI Agent chat question
+        demoTimers.push(setTimeout(() => {
+          demoCaption.textContent = t().step3;
+          showScreen("screen-agent");
+          const q = currentLang === "ar"
+            ? "هل 300 جنيه عادل لتاكسي من الجيزة إلى خان الخليلي؟"
+            : "Is 300 EGP fair for a taxi from Giza to Khan El Khalili?";
+          handleUserQuery(q);
+        }, 30000));
+
+        // Step 4 (45s): SOS modal opening
+        demoTimers.push(setTimeout(() => {
+          demoCaption.textContent = t().step4;
+          sosModal.classList.add("open");
+        }, 45000));
+
+        // Close SOS & finish at 60s
+        demoTimers.push(setTimeout(() => {
+          sosModal.classList.remove("open");
+          demoCaption.textContent = t().stepDone;
+        }, 56000));
+
+        demoTimers.push(setTimeout(() => {
+          stopDemo();
+        }, 60000));
+      }
+
+      demoBtn.addEventListener("click", startDemo);
+      document.getElementById("demo-stop-btn").addEventListener("click", stopDemo);
+
+      /* Initialize */
+      applyLanguage();
+    })();
+  </script>
+</body>
+</html>

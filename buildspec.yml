@@ -1,0 +1,38 @@
+# SafeTrip Egypt — Task 6: Huawei Cloud CodeArts Build & Deploy Pipeline
+# Configure SWR_REGISTRY, SWR_ORG, HUAWEI_REGION, and ECS_HOST in CodeArts parameters/secrets.
+version: "2.0"
+
+params:
+  - name: IMAGE_TAG
+    value: "${BUILD_NUMBER}"
+
+steps:
+  BUILD:
+    - python:
+        name: Install & Run pytest
+        inputs:
+          command: |
+            cd backend
+            pip install -r requirements.txt
+            pytest -q
+    - docker:
+        name: Build & Push Image to SWR
+        inputs:
+          dockerfile: backend/Dockerfile
+          context: backend
+          image: "${SWR_REGISTRY}/${SWR_ORG}/safetrip-api:${IMAGE_TAG}"
+          push: true
+
+  DEPLOY:
+    - ssh:
+        name: Deploy Container to ECS / CCE
+        inputs:
+          host: "${ECS_HOST}"
+          command: |
+            docker pull "${SWR_REGISTRY}/${SWR_ORG}/safetrip-api:${IMAGE_TAG}"
+            docker stop safetrip-api || true
+            docker rm safetrip-api || true
+            docker run -d --name safetrip-api --restart unless-stopped \
+              -p 8000:8000 \
+              --env-file /opt/safetrip/.env \
+              "${SWR_REGISTRY}/${SWR_ORG}/safetrip-api:${IMAGE_TAG}"
